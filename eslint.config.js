@@ -23,7 +23,7 @@ export default tseslint.config(
     },
   },
   {
-    files: ["**/test/**/*.ts", "**/*.test.ts", "**/*.test.tsx"],
+    files: ["**/test/**/*.ts", "**/e2e/**/*.ts", "**/*.test.ts", "**/*.test.tsx"],
     rules: { "@typescript-eslint/no-explicit-any": "off" },
   },
   {
