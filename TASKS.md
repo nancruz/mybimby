@@ -24,6 +24,35 @@ Each task: small coherent commit/PR, tests, documentation as applicable, accepta
 | T19 | P1 | Validate five diverse real recipes | T05,T18 | Permitted source material, manual review, special modes, partial ingredient quantities; no unauthorized publication. |
 | T20 | P1 | Performance and incremental sync | T18 | Add per-recipe delta only if full catalog size warrants it; maintain atomicity. |
 
+## Status (updated 2026-12-09, Node 26.15.0, local container)
+
+Status values: **done** = implemented with the evidence listed; **partial** = implemented but some acceptance item is unverified; **pending** = not started or needs the owner. PR links: M1 #1, M2 #2, M3/M4 #3 (stacked, unmerged).
+
+| ID | Status | Evidence / remaining |
+|---|---|---|
+| T01 | done | `nancruz/mybimby` already existed (private, empty, created by owner). Bootstrapped `main` with one commit; no existing work overwritten. |
+| T02 | done | npm workspaces, `package-lock.json`, `npm run lint/typecheck/test`, `.gitignore`, `.env.example`, `npm run setup`, ADRs 0001–0004, `AGENTS.md`. `npm ci` clean install OK. |
+| T03 | done | `packages/recipe-contract`: schema v1, types, generated CSP-safe validator, original sample recipes, valid/invalid fixtures; 30 schema tests. |
+| T04 | partial | Semantic validator + 32 tests (incl. collection, revision, catalog/manifest checks). TM6 limits documented in `docs/tm6-rules.md`; several marked **verify** because the official Vorwerk PDF was unreachable from the build environment. |
+| T05 | partial | `AGENTS.md` workflow + reusable prompt + manual fallback. Not exercised end to end with a real permitted source (that is T19 / the separate agent). |
+| T06 | done | `scripts/build-catalog.ts`, `check-revisions.ts`; determinism, immutability, failure on invalid input tested (scripts tests). Same version `2440b74e47a8a588` on repeated builds. |
+| T07 | partial | `.github/workflows/ci.yml` (`contents: read`, no secrets, `pull_request`). First run on PR #1 failed (vitest project roots), fixed; green status must be confirmed on the PRs. |
+| T08 | done (local) | Worker handler: GET/HEAD allowlist, bearer token hashes, 401/403, CORS allowlist, `private, no-store`, 304 after auth; 27 tests + HTTP integration tests via mock. `wrangler deploy --dry-run` builds. Not deployed: no credentials. |
+| T09 | partial | `release.yml` (main only, `production` environment, disabled until `MYBIMBY_DEPLOY=true`), publish/rollback scripts tested against a filesystem store, dry-run mode. Never run against R2. |
+| T10 | done | Vite + React PWA, pt-PT, manifest, icons, Workbox app-shell precache, strict CSP; `npm run build` OK. Installability on iPhone unverified. |
+| T11 | partial | Dexie v1 with separate stores, transactional sync and sessions; storage-failure test. No schema migration exists yet, so no migration test beyond the versioning convention. |
+| T12 | done | Pairing (consent to store token, in-memory otherwise), manifest/hash/schema/count checks, atomic switch, offline fallback, last sync, mock API; 16 sync tests + E2E. |
+| T13 | done | Search (accent-insensitive), category, favorites, details with source/attribution; unit + component + E2E tests. |
+| T14 | done | Checklist, one step, machine settings, ≥48 px nav, pinned revision, finish/restart with confirmation, reload resume; tests + E2E. |
+| T15 | partial | Wake lock controller (feature detection, reacquire, release) and deadline timer with best-effort beep; unit tests + E2E. Real device behaviour unverified. |
+| T16 | done | Export/import without credentials (validated, no overwrite), unpair, clear library, two-step confirmation; tests + E2E. |
+| T17 | partial | 10 Playwright scenarios pass on Chromium (Pixel 7 profile) locally, 30/30 with `--repeat-each=3`. WebKit could not be downloaded in the build container; CI job runs both and must be checked. |
+| T18 | partial | `docs/setup.md` (install, Cloudflare, secrets, tokens, release, rollback, backup). No production deployment. Physical iPhone checklist below: **all unverified**. |
+| T19 | pending | P1. |
+| T20 | pending | P1. |
+
+Known: `npm audit` reports 4 moderate advisories in build-time dependencies of `vite-plugin-pwa` (glob/minimatch via workbox-build); not shipped to the client. Fix requires a breaking downgrade; revisit when upstream updates.
+
 ## Suggested milestones
 - M1 (T01–T07): recipe editorial pipeline works locally and CI validates PRs.
 - M2 (T08–T09): private catalog distribution implemented and testable; production setup conditional on credentials.
