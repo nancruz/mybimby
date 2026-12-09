@@ -1,0 +1,5 @@
+{ "schemaVersion": 1, "id": "x", "revision": 1, "title": "X", "locale": "pt-PT", "category": "Y", "tags": [], "compatibleModels": ["TM6"], "servings": 1, "prepTimeSeconds": 0, "totalTimeSeconds": 0,
+  "source": { "url": "https://example.com/x", "author": null, "title": null, "retrievedAt": "2026-01-01" },
+  "ingredients": [{ "id": "a", "name": "a", "amount": { "kind": "text", "text": "q.b." } }],
+  "accessories": [], "steps": [{ "id": "s1", "kind": "manual", "instruction": "Faz.", "ingredientUses": [], "accessories": [], "warnings": [], "operation": null }],
+  "html": "<script>alert(1)</script>" }

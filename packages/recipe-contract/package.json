@@ -1,0 +1,17 @@
+{
+  "name": "@mybimby/recipe-contract",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./schema": "./schema/recipe.v1.schema.json"
+  },
+  "scripts": {
+    "generate": "node scripts/generate-validator.ts",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "ajv": "8.20.0"
+  }
+}
