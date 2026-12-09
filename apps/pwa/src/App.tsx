@@ -1,7 +1,6 @@
 import { useEffect } from "react";
 import { useRoute, href } from "./lib/router.ts";
 import { useOnline } from "./lib/useOnline.ts";
-import { getPairing } from "./lib/settings.ts";
 import { runSync } from "./lib/syncStore.ts";
 import { Library } from "./pages/Library.tsx";
 import { RecipeDetail } from "./pages/RecipeDetail.tsx";
@@ -14,10 +13,14 @@ export function App() {
   const online = useOnline();
 
   useEffect(() => {
-    // Opportunistic sync at start-up; failures keep the previous library and are shown in the status.
-    void (async () => {
-      if (navigator.onLine && (await getPairing()).token) await runSync();
-    })();
+    // Sync at start-up and whenever the app comes back to the foreground. Failures keep the
+    // previous library and are shown in the status.
+    const sync = () => {
+      if (navigator.onLine && document.visibilityState === "visible") void runSync();
+    };
+    sync();
+    document.addEventListener("visibilitychange", sync);
+    return () => document.removeEventListener("visibilitychange", sync);
   }, []);
 
   useEffect(() => {

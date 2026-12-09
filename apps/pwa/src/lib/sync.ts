@@ -1,12 +1,8 @@
 import { type Catalog, isCatalogManifest, validateCatalog } from "@mybimby/recipe-contract";
 import { type MyBimbyDb, db, getMeta } from "./db.ts";
-import { getPairing } from "./settings.ts";
 
 export type SyncErrorCode =
-  | "not_paired"
   | "offline"
-  | "unauthorized"
-  | "forbidden"
   | "not_found"
   | "server"
   | "invalid_manifest"
@@ -22,14 +18,11 @@ export class SyncError extends Error {
   }
 }
 
-/** pt-PT messages. Never include the token, the URL with secrets or server bodies. */
+/** pt-PT messages. Never include server bodies. */
 export const SYNC_ERROR_MESSAGES: Record<SyncErrorCode, string> = {
-  not_paired: "Este dispositivo ainda não está emparelhado. Vai a Definições e introduz o código de acesso.",
-  offline: "Sem ligação ao servidor de receitas. A biblioteca guardada continua disponível.",
-  unauthorized: "O código de acesso não foi aceite. Verifica-o em Definições.",
-  forbidden: "O código de acesso foi recusado ou revogado. Pede um novo código.",
-  not_found: "O catálogo não foi encontrado no servidor.",
-  server: "O servidor de receitas respondeu com um erro. Tenta mais tarde.",
+  offline: "Sem ligação. A biblioteca guardada continua disponível.",
+  not_found: "O catálogo não foi encontrado no site.",
+  server: "O site respondeu com um erro. Tenta mais tarde.",
   invalid_manifest: "O servidor devolveu um índice de catálogo inválido. Nada foi alterado.",
   hash_mismatch: "O catálogo descarregado está corrompido (verificação falhou). Nada foi alterado.",
   invalid_catalog: "O catálogo descarregado não é válido. Nada foi alterado.",
@@ -40,25 +33,32 @@ export type SyncResult =
   | { status: "updated"; version: string; recipeCount: number }
   | { status: "unchanged"; version: string };
 
+/**
+ * The catalog is built from recipes/ and published with the app itself (same origin, GitHub Pages),
+ * so no credentials are needed. The base is relative to the deployed app (Vite base "./").
+ */
+export const CATALOG_BASE = `${import.meta.env.BASE_URL}catalog`;
+
 export interface SyncDeps {
   fetch: typeof fetch;
+  catalogBase: string;
   db: MyBimbyDb;
   now: () => number;
 }
 
-const defaultDeps = (): SyncDeps => ({ fetch: globalThis.fetch.bind(globalThis), db, now: Date.now });
+const defaultDeps = (): SyncDeps => ({ fetch: globalThis.fetch.bind(globalThis), catalogBase: CATALOG_BASE, db, now: Date.now });
 
 export async function sha256Hex(text: string): Promise<string> {
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
   return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
-async function get(deps: SyncDeps, url: string, token: string): Promise<Response> {
+async function get(deps: SyncDeps, url: string): Promise<Response> {
   let res: Response;
   try {
     res = await deps.fetch(url, {
       method: "GET",
-      headers: { Authorization: `Bearer ${token}` },
+      // Always ask the network: the manifest changes on every deploy that touches recipes.
       cache: "no-store",
       credentials: "omit",
       referrerPolicy: "no-referrer",
@@ -66,8 +66,6 @@ async function get(deps: SyncDeps, url: string, token: string): Promise<Response
   } catch {
     throw new SyncError("offline");
   }
-  if (res.status === 401) throw new SyncError("unauthorized");
-  if (res.status === 403) throw new SyncError("forbidden");
   if (res.status === 404) throw new SyncError("not_found");
   if (!res.ok) throw new SyncError("server");
   return res;
@@ -82,10 +80,8 @@ export async function syncCatalog(partial: Partial<SyncDeps> = {}): Promise<Sync
   const database = deps.db;
   const attemptAt = deps.now();
   try {
-    const { apiBase, token } = await getPairing(database);
-    if (!token) throw new SyncError("not_paired");
-
-    const manifestRes = await get(deps, `${apiBase}/manifest.json`, token);
+    const base = deps.catalogBase.replace(/\/+$/, "");
+    const manifestRes = await get(deps, `${base}/manifest.json`);
     let manifest: unknown;
     try {
       manifest = await manifestRes.json();
@@ -100,7 +96,7 @@ export async function syncCatalog(partial: Partial<SyncDeps> = {}): Promise<Sync
       return { status: "unchanged", version: manifest.catalogVersion };
     }
 
-    const catalogRes = await get(deps, `${apiBase}/${manifest.catalogUrl}`, token);
+    const catalogRes = await get(deps, `${base}/${manifest.catalogUrl}`);
     let text: string;
     try {
       text = await catalogRes.text();

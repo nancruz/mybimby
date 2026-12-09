@@ -1,12 +1,13 @@
 import { defineConfig, devices } from "@playwright/test";
 
 /**
- * E2E against the production build (vite preview) and the local mock catalog API.
+ * E2E against the production build, served under /mybimby/ like a GitHub Pages project site.
  * PW_CHROMIUM_PATH lets environments without Playwright's browser download use a local Chromium.
  */
 const chromiumPath = process.env.PW_CHROMIUM_PATH;
-export const E2E_TOKEN = "e2e-device-token-0123456789abcdefghijkl";
-export const E2E_CATALOG_DIR = new URL("./e2e/.tmp/catalog", import.meta.url).pathname;
+export const E2E_BASE_PATH = "/mybimby/";
+/** The catalog published with the build; tests overwrite it to simulate a new deploy. */
+export const E2E_CATALOG_DIR = new URL("./dist/catalog", import.meta.url).pathname;
 
 export default defineConfig({
   testDir: "./e2e",
@@ -16,7 +17,7 @@ export default defineConfig({
   reporter: process.env.CI ? [["list"], ["html", { open: "never" }]] : "list",
   globalSetup: "./e2e/global-setup.ts",
   use: {
-    baseURL: "http://localhost:4173",
+    baseURL: `http://localhost:4173${E2E_BASE_PATH}`,
     trace: "retain-on-failure",
     serviceWorkers: "allow",
   },
@@ -29,20 +30,10 @@ export default defineConfig({
   ],
   webServer: [
     {
-      command: "node ../../scripts/mock-server.ts",
-      port: 8787,
-      reuseExistingServer: false,
-      env: {
-        MOCK_PORT: "8787",
-        MOCK_CATALOG_DIR: E2E_CATALOG_DIR,
-        MOCK_TOKEN: E2E_TOKEN,
-        MOCK_ALLOWED_ORIGINS: "http://localhost:4173",
-      },
-    },
-    {
-      command: "npx vite preview --port 4173 --strictPort",
+      command: "node e2e/static-server.ts",
       port: 4173,
       reuseExistingServer: false,
+      env: { PORT: "4173", BASE_PATH: E2E_BASE_PATH },
     },
   ],
 });

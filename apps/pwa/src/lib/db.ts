@@ -2,13 +2,7 @@ import Dexie, { type EntityTable } from "dexie";
 import type { Recipe } from "@mybimby/recipe-contract";
 import type { TimerState } from "./timer.ts";
 
-/** Pairing settings. The token row exists only if the user consented to keep it on this device. */
-export interface SettingRow {
-  key: "apiBase" | "token";
-  value: string;
-}
-
-/** A verified catalog version (private content, never in the service-worker cache). */
+/** A verified catalog version, kept in IndexedDB so the library works offline. */
 export interface CatalogRow {
   version: string;
   sha256: string;
@@ -49,7 +43,6 @@ export interface CookingSession {
 }
 
 export class MyBimbyDb extends Dexie {
-  settings!: EntityTable<SettingRow, "key">;
   catalogs!: EntityTable<CatalogRow, "version">;
   meta!: EntityTable<SyncMetaRow, "key">;
   favorites!: EntityTable<FavoriteRow, "recipeId">;
@@ -65,6 +58,9 @@ export class MyBimbyDb extends Dexie {
       favorites: "recipeId",
       sessions: "id, recipeId, status, updatedAt",
     });
+    // v2: the catalog ships with the app (GitHub Pages), so device pairing is gone.
+    // Dropping the settings table deletes any stored access token from older installs.
+    this.version(2).stores({ settings: null });
   }
 }
 

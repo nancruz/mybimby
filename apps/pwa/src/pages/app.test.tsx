@@ -38,7 +38,9 @@ describe("library", () => {
     window.location.hash = "#/";
     render(<App />);
     await screen.findByText(/Ainda não há receitas/);
-    expect(screen.getAllByRole("link", { name: "Definições" })).toHaveLength(2);
+    // No pairing step any more: the library offers a direct refresh.
+    expect(screen.getByRole("button", { name: /Atualizar receitas|A sincronizar/ })).toBeTruthy();
+    expect(screen.queryByText(/código de acesso/)).toBeNull();
   });
 
   it("renders recipe text as text, never HTML", async () => {

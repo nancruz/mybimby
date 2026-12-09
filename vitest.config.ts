@@ -6,11 +6,10 @@ import { fileURLToPath } from "node:url";
 const projects = [
   { name: "contract", root: "packages/recipe-contract", include: ["test/**/*.test.ts"], environment: "node" },
   { name: "scripts", root: "scripts", include: ["test/**/*.test.ts"], environment: "node" },
-  { name: "worker", root: "infra/worker", include: ["test/**/*.test.ts"], environment: "node" },
   {
     name: "pwa",
     root: "apps/pwa",
-    include: ["src/**/*.test.ts", "src/**/*.test.tsx"],
+    include: ["src/**/*.test.ts", "src/**/*.test.tsx", "build/**/*.test.ts"],
     environment: "jsdom",
     setupFiles: ["./src/test/setup.ts"],
     alias: { "virtual:pwa-register": fileURLToPath(new URL("apps/pwa/src/test/pwa-register-stub.ts", import.meta.url)) },

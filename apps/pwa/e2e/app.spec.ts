@@ -1,39 +1,39 @@
 import { expect, test } from "@playwright/test";
-import { E2E_TOKEN } from "../playwright.config.ts";
-import { pair, pairAndSync, publishModifiedCatalog, restoreCatalog } from "./helpers.ts";
+import { openAndSync, publishModifiedCatalog, restoreCatalog } from "./helpers.ts";
 
 test.afterEach(() => restoreCatalog());
 
-test("first run without pairing explains what to do", async ({ page }) => {
-  await page.goto("/");
-  await expect(page.getByText("Ainda não há receitas neste dispositivo")).toBeVisible();
-  await expect(page.getByText(/introduz o código de acesso/)).toBeVisible();
-});
-
-test("a wrong token shows an error without leaking it", async ({ page }) => {
-  const wrong = "wrong-token-0123456789abcdefghijklmnopq";
-  await pair(page, wrong);
-  await expect(page.getByRole("alert")).toContainText("recusado ou revogado");
-  expect(await page.content()).not.toContain(wrong);
-});
-
-test("pairing, sync, search and recipe details", async ({ page }) => {
-  await pairAndSync(page);
-  await page.getByRole("link", { name: "Receitas" }).click();
+test("first visit downloads the catalog published with the site, no pairing", async ({ page }) => {
+  await page.goto("#/");
   await expect(page.getByText("2 de 2 receitas")).toBeVisible();
+  await expect(page.getByText(/código de acesso/)).toHaveCount(0);
+  await page.goto("#/definicoes");
+  await expect(page.getByText(/As receitas são públicas/)).toBeVisible();
+});
+
+test("a new deploy's recipes are picked up the next time the app opens", async ({ page }) => {
+  await openAndSync(page);
+  publishModifiedCatalog((r) => {
+    r.revision = 2;
+    r.title = "Creme de cenoura (nova versão)";
+  });
+  await page.reload();
+  await expect(page.getByRole("link", { name: "Creme de cenoura (nova versão)" })).toBeVisible();
+});
+
+test("sync, search and recipe details", async ({ page }) => {
+  await openAndSync(page);
   await page.getByLabel("Pesquisar").fill("pao");
   await expect(page.getByText("1 de 2 receitas")).toBeVisible();
   await page.getByRole("link", { name: "Pão simples (receita de exemplo)" }).click();
   await expect(page.getByRole("heading", { name: "Ingredientes" })).toBeVisible();
   await expect(page.getByText("15–20 g")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Fonte" })).toBeVisible();
-  // Token never rendered back.
-  expect(await page.content()).not.toContain(E2E_TOKEN);
 });
 
 test("guided cooking with large controls, persistence across reload and no auto-advance", async ({ page }) => {
-  await pairAndSync(page);
-  await page.goto("/#/receita/creme-de-cenoura-exemplo");
+  await openAndSync(page);
+  await page.goto("#/receita/creme-de-cenoura-exemplo");
   await page.getByRole("button", { name: "Começar a cozinhar" }).click();
   await page.getByRole("checkbox", { name: /cebola/ }).check();
   await page.getByRole("button", { name: "Começar passos →" }).click();
@@ -59,8 +59,8 @@ test("guided cooking with large controls, persistence across reload and no auto-
 });
 
 test("timer is deadline based and survives reload", async ({ page }) => {
-  await pairAndSync(page);
-  await page.goto("/#/receita/creme-de-cenoura-exemplo");
+  await openAndSync(page);
+  await page.goto("#/receita/creme-de-cenoura-exemplo");
   await page.getByRole("button", { name: "Começar a cozinhar" }).click();
   await page.getByRole("button", { name: "Começar passos →" }).click();
   for (let i = 0; i < 3; i++) await page.getByRole("button", { name: "Seguinte →" }).click();
@@ -73,21 +73,21 @@ test("timer is deadline based and survives reload", async ({ page }) => {
 });
 
 test("works offline after the first sync (app shell + IndexedDB)", async ({ page, context }) => {
-  await pairAndSync(page);
+  await openAndSync(page);
   await page.evaluate(async () => {
     await navigator.serviceWorker.ready;
   });
   await page.reload();
   await expect.poll(() => page.evaluate(() => Boolean(navigator.serviceWorker.controller))).toBe(true);
   await context.setOffline(true);
-  await page.goto("/#/");
+  await page.goto("#/");
   await page.reload();
   await expect(page.getByText("2 de 2 receitas")).toBeVisible();
   await page.getByRole("link", { name: "Creme de cenoura (receita de exemplo)" }).click();
   await page.getByRole("button", { name: "Começar a cozinhar" }).click();
   await page.getByRole("button", { name: "Começar passos →" }).click();
   await expect(page.getByText(/Passo 1 de 8/)).toBeVisible();
-  await page.goto("/#/");
+  await page.goto("#/");
   await page.getByRole("button", { name: "Atualizar receitas" }).click();
   await expect(page.getByRole("alert")).toContainText("Sem ligação");
   await expect(page.getByText("2 de 2 receitas")).toBeVisible();
@@ -95,8 +95,8 @@ test("works offline after the first sync (app shell + IndexedDB)", async ({ page
 });
 
 test("a catalog update during a session keeps the pinned revision", async ({ page }) => {
-  await pairAndSync(page);
-  await page.goto("/#/receita/creme-de-cenoura-exemplo");
+  await openAndSync(page);
+  await page.goto("#/receita/creme-de-cenoura-exemplo");
   await page.getByRole("button", { name: "Começar a cozinhar" }).click();
   await page.getByRole("button", { name: "Começar passos →" }).click();
   await expect(page.getByText("Descasca a cebola e o dente de alho e corta a cebola em quartos.")).toBeVisible();
@@ -106,7 +106,7 @@ test("a catalog update during a session keeps the pinned revision", async ({ pag
     r.revision = 2;
     r.steps[0].instruction = "Instrução da revisão 2.";
   });
-  await page.goto("/#/");
+  await page.goto("#/");
   await page.getByRole("button", { name: "Atualizar receitas" }).click();
   await expect(page.getByText(/Biblioteca atualizada/)).toBeVisible();
 
@@ -117,44 +117,38 @@ test("a catalog update during a session keeps the pinned revision", async ({ pag
 });
 
 test("a corrupted release does not replace the library", async ({ page }) => {
-  await pairAndSync(page);
+  await openAndSync(page);
   publishModifiedCatalog((r) => (r.revision = 3));
   // Corrupt the newly published release after the manifest points to it.
   const { readFileSync, writeFileSync } = await import("node:fs");
   const { E2E_CATALOG_DIR } = await import("../playwright.config.ts");
   const manifest = JSON.parse(readFileSync(`${E2E_CATALOG_DIR}/manifest.json`, "utf8"));
   writeFileSync(`${E2E_CATALOG_DIR}/${manifest.catalogUrl}`, '{"schemaVersion":1,"recipes":[]}');
-  await page.goto("/#/");
+  await page.goto("#/");
   await page.getByRole("button", { name: "Atualizar receitas" }).click();
   await expect(page.getByRole("alert")).toContainText("corrompido");
   await expect(page.getByText("2 de 2 receitas")).toBeVisible();
 });
 
-test("unpair and clear library require confirmation", async ({ page }) => {
-  await pairAndSync(page);
-  await page.getByRole("button", { name: "Desemparelhar dispositivo" }).click();
-  await page.getByRole("button", { name: "Sim, desemparelhar" }).click();
-  await expect(page.getByTestId("pairing-status")).toHaveText("Este dispositivo não está emparelhado.");
-  // Library is still available offline until explicitly cleared.
-  await page.goto("/#/");
-  await expect(page.getByText("2 de 2 receitas")).toBeVisible();
-  await page.goto("/#/definicoes");
+test("clearing the library requires confirmation", async ({ page }) => {
+  await openAndSync(page);
+  await page.goto("#/definicoes");
   await page.getByRole("button", { name: "Apagar biblioteca deste dispositivo" }).click();
   await page.getByRole("button", { name: "Sim, apagar biblioteca" }).click();
-  await page.goto("/#/");
+  await page.goto("#/");
   await expect(page.getByText("Ainda não há receitas neste dispositivo")).toBeVisible();
 });
 
-test("security: CSP present, API requires a token, no CSP violations", async ({ page, request }) => {
+test("security and privacy: CSP present, not indexed, no CSP violations", async ({ page, request }) => {
   const violations: string[] = [];
   page.on("console", (m) => {
     if (/Content Security Policy/i.test(m.text())) violations.push(m.text());
   });
-  await pairAndSync(page);
+  await openAndSync(page);
   const csp = await page.locator('meta[http-equiv="Content-Security-Policy"]').getAttribute("content");
   expect(csp).toContain("script-src 'self'");
-  expect(csp).toContain("connect-src 'self' http://localhost:8787");
-  expect((await request.get("http://localhost:8787/manifest.json")).status()).toBe(401);
-  expect((await request.get("http://localhost:8787/manifest.json", { headers: { Authorization: `Bearer ${E2E_TOKEN}`, Origin: "https://evil.example" } })).status()).toBe(403);
+  expect(csp).toContain("connect-src 'self';");
+  expect(await page.locator('meta[name="robots"]').getAttribute("content")).toContain("noindex");
+  expect(await (await request.get("robots.txt")).text()).toContain("Disallow: /");
   expect(violations).toEqual([]);
 });

@@ -4,7 +4,7 @@ import { type CookingSession, type FavoriteRow, type MyBimbyDb, db } from "./db.
 export const BACKUP_FORMAT = "mybimby-personal-state";
 export const BACKUP_VERSION = 1;
 
-/** Personal state only. Pairing settings and credentials are never exported. */
+/** Personal state only (favorites, history, sessions). */
 export interface PersonalStateBackup {
   format: typeof BACKUP_FORMAT;
   formatVersion: typeof BACKUP_VERSION;

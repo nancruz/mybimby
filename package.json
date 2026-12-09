@@ -7,7 +7,6 @@
   },
   "workspaces": [
     "packages/*",
-    "infra/*",
     "apps/*"
   ],
   "scripts": {
@@ -20,9 +19,9 @@
     "build:catalog": "node scripts/build-catalog.ts --out dist/catalog",
     "build": "npm run build --workspaces --if-present",
     "check": "npm run lint && npm run typecheck && npm test && npm run validate && npm run build:catalog && npm run build",
-    "mock": "node scripts/mock-server.ts",
-    "dev": "node scripts/dev.ts",
-    "e2e": "npm run e2e -w apps/pwa"
+    "dev": "npm run dev -w apps/pwa",
+    "e2e": "npm run e2e -w apps/pwa",
+    "preview": "npm run preview -w apps/pwa"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
@@ -35,7 +34,6 @@
     "vitest": "5.1.2"
   },
   "allowScripts": {
-    "esbuild@0.28.2": true,
-    "workerd@1.20261207.1": true
+    "esbuild@0.28.2": true
   }
 }

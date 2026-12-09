@@ -7,7 +7,7 @@ import { runSync, useSyncState } from "../lib/syncStore.ts";
 export function SyncStatus() {
   const meta = useLiveQuery(() => db.meta.get("sync"), []) ?? EMPTY_META;
   const ui = useSyncState();
-  const storedError = meta.lastErrorCode ? SYNC_ERROR_MESSAGES[meta.lastErrorCode as SyncErrorCode] : null;
+  const storedError = meta.lastErrorCode ? (SYNC_ERROR_MESSAGES[meta.lastErrorCode as SyncErrorCode] ?? null) : null;
   const message = ui.message ?? storedError;
   const isError = ui.message ? ui.error : Boolean(storedError);
   return (

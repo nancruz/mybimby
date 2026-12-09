@@ -1,18 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { BackupError, clearLibrary, exportPersonalState, importPersonalState, parseBackup, planImport } from "./backup.ts";
-import { savePairing } from "./settings.ts";
 import { startOrResume } from "./sessions.ts";
-import { TOKEN, freshDb, soup, bread } from "../test/fixtures.ts";
+import { freshDb, soup, bread } from "../test/fixtures.ts";
 
 describe("backup and privacy", () => {
-  it("exports personal state without credentials", async () => {
+  it("exports personal state only", async () => {
     const db = freshDb();
-    await savePairing("http://localhost:8787", TOKEN, true, db);
     await db.favorites.put({ recipeId: "pao-simples-exemplo", addedAt: 1 });
     await startOrResume(soup(), "v1", 1, db);
     const out = JSON.stringify(await exportPersonalState(new Date("2026-12-09T00:00:00Z"), db));
-    expect(out).not.toContain(TOKEN);
-    expect(out).not.toContain("localhost:8787");
     const parsed = parseBackup(out);
     expect(parsed.favorites).toHaveLength(1);
     expect(parsed.sessions).toHaveLength(1);
