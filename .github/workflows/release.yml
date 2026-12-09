@@ -58,4 +58,4 @@ jobs:
       - name: Build and deploy PWA to Cloudflare Pages
         run: |
           npm run build -w apps/pwa
-          npx --prefix infra/worker wrangler pages deploy apps/pwa/dist --project-name "${{ vars.PAGES_PROJECT || 'mybimby' }}" --branch main
+          npx wrangler pages deploy apps/pwa/dist --project-name "${{ vars.PAGES_PROJECT || 'mybimby' }}" --branch main
