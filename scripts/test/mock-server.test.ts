@@ -34,7 +34,7 @@ describe("mock server (real Worker handler over HTTP)", () => {
     const auth = { Authorization: `Bearer ${token}` };
     const m = await fetch(`${base}/manifest.json`, { headers: auth });
     expect(m.status).toBe(200);
-    const manifest = await m.json();
+    const manifest = (await m.json()) as { catalogUrl: string; catalogSha256: string };
     const c = await fetch(`${base}/${manifest.catalogUrl}`, { headers: auth });
     const text = await c.text();
     expect(createHash("sha256").update(text).digest("hex")).toBe(manifest.catalogSha256);
