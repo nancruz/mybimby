@@ -1,38 +1,24 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { getActiveCatalog, getMeta } from "./db.ts";
-import { savePairing, unpair, _resetMemoryTokenForTests } from "./settings.ts";
-import { SyncError, syncCatalog } from "./sync.ts";
-import { TOKEN, bread, buildRemote, fakeFetch, freshDb, soup } from "../test/fixtures.ts";
+import { type SyncDeps, SyncError, syncCatalog as realSync } from "./sync.ts";
+import { CATALOG_BASE_URL as API, bread, buildRemote, fakeFetch, freshDb, soup } from "../test/fixtures.ts";
 
-const API = "http://localhost:8787";
-
-async function paired(store = true) {
-  const db = freshDb();
-  await savePairing(API, TOKEN, store, db);
-  return db;
-}
+const syncCatalog = (deps: Partial<SyncDeps>) => realSync({ catalogBase: API, ...deps });
+const paired = async () => freshDb();
 
 async function files(recipes = [soup(), bread()]) {
   const r = await buildRemote(recipes);
   return { remote: r, files: { "manifest.json": JSON.stringify(r.manifest), [r.manifest.catalogUrl]: r.catalogJson } };
 }
 
-afterEach(() => _resetMemoryTokenForTests());
-
 describe("catalog sync", () => {
-  it("requires pairing", async () => {
-    const db = freshDb();
-    await expect(syncCatalog({ db, fetch: fakeFetch({}) })).rejects.toMatchObject({ code: "not_paired" });
-    expect((await getMeta(db)).lastErrorCode).toBe("not_paired");
-  });
-
-  it("downloads, verifies and activates a catalog, sending the bearer token", async () => {
+  it("downloads, verifies and activates the catalog published with the app, without credentials", async () => {
     const db = await paired();
     const { remote, files: f } = await files();
     const fetch = fakeFetch(f);
     const res = await syncCatalog({ db, fetch, now: () => 1234 });
     expect(res).toEqual({ status: "updated", version: remote.version, recipeCount: 2 });
-    expect(fetch.calls.every((c) => c.auth === `Bearer ${TOKEN}`)).toBe(true);
+    expect(fetch.calls.every((c) => c.init?.headers === undefined && c.init?.credentials === "omit" && c.init?.cache === "no-store")).toBe(true);
     expect(fetch.calls.map((c) => c.url)).toEqual([`${API}/manifest.json`, `${API}/${remote.manifest.catalogUrl}`]);
     const active = await getActiveCatalog(db);
     expect(active?.recipes.map((r) => r.id)).toEqual(["creme-de-cenoura-exemplo", "pao-simples-exemplo"]);
@@ -46,13 +32,6 @@ describe("catalog sync", () => {
     const fetch = fakeFetch(f);
     expect((await syncCatalog({ db, fetch })).status).toBe("unchanged");
     expect(fetch.calls).toHaveLength(1);
-  });
-
-  it("works with an in-memory token when the user did not consent to store it", async () => {
-    const db = await paired(false);
-    expect(await db.settings.get("token")).toBeUndefined();
-    const { files: f } = await files();
-    expect((await syncCatalog({ db, fetch: fakeFetch(f) })).status).toBe("updated");
   });
 
   async function expectPreserved(mutate: (f: Record<string, string>, manifest: any) => void, code: string) {
@@ -91,20 +70,18 @@ describe("catalog sync", () => {
   });
 
   it.each([
-    [401, "unauthorized"],
-    [403, "forbidden"],
+    [404, "not_found"],
     [500, "server"],
   ])("maps HTTP %s to %s", async (status, code) => {
     const db = await paired();
     await expect(syncCatalog({ db, fetch: fakeFetch({}, { fail: status }) })).rejects.toMatchObject({ code });
   });
 
-  it("reports offline and keeps the library; revoked tokens keep offline copies", async () => {
+  it("reports offline and keeps the library", async () => {
     const db = await paired();
     const { files: f } = await files();
     await syncCatalog({ db, fetch: fakeFetch(f) });
     await expect(syncCatalog({ db, fetch: fakeFetch(f, { fail: "network" }) })).rejects.toMatchObject({ code: "offline" });
-    await expect(syncCatalog({ db, fetch: fakeFetch(f, { token: "revoked-or-rotated-token-000000000000" }) })).rejects.toMatchObject({ code: "forbidden" });
     expect((await getActiveCatalog(db))?.recipes).toHaveLength(2);
   });
 
@@ -120,21 +97,11 @@ describe("catalog sync", () => {
     expect(await db.catalogs.count()).toBe(1);
   });
 
-  it("unpair removes the token but keeps downloaded recipes", async () => {
+  it("tolerates a trailing slash in the catalog base", async () => {
     const db = await paired();
     const { files: f } = await files();
-    await syncCatalog({ db, fetch: fakeFetch(f) });
-    await unpair(db);
-    await expect(syncCatalog({ db, fetch: fakeFetch(f) })).rejects.toMatchObject({ code: "not_paired" });
-    expect((await getActiveCatalog(db))?.recipes).toHaveLength(2);
-  });
-
-  it("never stores the token in sync metadata or catalogs", async () => {
-    const db = await paired();
-    const { files: f } = await files();
-    await syncCatalog({ db, fetch: fakeFetch(f) });
-    await syncCatalog({ db, fetch: fakeFetch(f, { fail: 403 }) }).catch(() => {});
-    const dump = JSON.stringify([await db.meta.toArray(), await db.catalogs.toArray(), await db.sessions.toArray()]);
-    expect(dump).not.toContain(TOKEN);
+    const fetch = fakeFetch(f);
+    await syncCatalog({ db, fetch, catalogBase: `${API}/` });
+    expect(fetch.calls[0]?.url).toBe(`${API}/manifest.json`);
   });
 });

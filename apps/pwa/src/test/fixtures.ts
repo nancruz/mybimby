@@ -20,19 +20,18 @@ export async function buildRemote(recipes: Recipe[]) {
   return { manifest, catalogJson, version };
 }
 
-export const TOKEN = "test-token-0123456789abcdefghijklmnop";
+export const CATALOG_BASE_URL = "https://nancruz.github.io/mybimby/catalog";
 
-/** Fake fetch that serves a manifest + catalog and enforces the bearer token. */
-export function fakeFetch(files: Record<string, string>, opts: { token?: string; fail?: "network" | number } = {}) {
-  const calls: { url: string; auth: string | null }[] = [];
+/** Fake fetch that serves a manifest + catalog under CATALOG_BASE_URL. */
+export function fakeFetch(files: Record<string, string>, opts: { fail?: "network" | number } = {}) {
+  const calls: { url: string; init: RequestInit | undefined }[] = [];
   const fn = (async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = String(input);
-    const auth = new Headers(init?.headers).get("Authorization");
-    calls.push({ url, auth });
+    calls.push({ url, init });
     if (opts.fail === "network") throw new TypeError("Failed to fetch");
     if (typeof opts.fail === "number") return new Response("{}", { status: opts.fail });
-    if (auth !== `Bearer ${opts.token ?? TOKEN}`) return new Response("{}", { status: 403 });
-    const path = new URL(url).pathname.slice(1);
+    if (!url.startsWith(`${CATALOG_BASE_URL}/`)) return new Response("{}", { status: 404 });
+    const path = url.slice(CATALOG_BASE_URL.length + 1);
     return path in files ? new Response(files[path], { status: 200 }) : new Response("{}", { status: 404 });
   }) as typeof fetch;
   return Object.assign(fn, { calls });

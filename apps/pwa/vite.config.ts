@@ -1,17 +1,20 @@
-import { defineConfig, loadEnv, type Plugin } from "vite";
+import { fileURLToPath } from "node:url";
+import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 import { VitePWA } from "vite-plugin-pwa";
+import { catalogPlugin } from "./build/catalog-plugin.ts";
 
-/** Strict CSP for production builds. connect-src only allows this origin and the catalog API origin. */
-function csp(apiBase: string): Plugin {
-  const apiOrigin = new URL(apiBase).origin;
+const repoRoot = fileURLToPath(new URL("../../", import.meta.url));
+
+/** Strict CSP for production builds. The catalog is same-origin, so connect-src is 'self' only. */
+function csp(): Plugin {
   const policy = [
     "default-src 'self'",
     "script-src 'self'",
     "style-src 'self'",
     "img-src 'self' data:",
     "font-src 'self'",
-    `connect-src 'self' ${apiOrigin}`,
+    "connect-src 'self'",
     "manifest-src 'self'",
     "worker-src 'self'",
     "object-src 'none'",
@@ -27,17 +30,18 @@ function csp(apiBase: string): Plugin {
   };
 }
 
-export default defineConfig(({ mode }) => {
-  const env = loadEnv(mode, process.cwd(), "VITE_");
-  const apiBase = env.VITE_DEFAULT_API_BASE || process.env.VITE_DEFAULT_API_BASE || "http://localhost:8787";
+export default defineConfig(() => {
   return {
-    define: { __DEFAULT_API_BASE__: JSON.stringify(apiBase) },
+    // Relative base: works at https://<user>.github.io/<repo>/ and at a custom domain root alike
+    // (routing is hash based, so every page is index.html).
+    base: "./",
     build: { sourcemap: false, target: "es2022" },
     server: { port: 5173, strictPort: true },
     preview: { port: 4173, strictPort: true },
     plugins: [
       react(),
-      csp(apiBase),
+      csp(),
+      catalogPlugin(repoRoot),
       VitePWA({
         registerType: "prompt",
         injectRegister: false,
@@ -45,7 +49,7 @@ export default defineConfig(({ mode }) => {
         manifest: {
           name: "MyBimby",
           short_name: "MyBimby",
-          description: "Receitas privadas e cozinha guiada offline.",
+          description: "Receitas e cozinha guiada offline.",
           lang: "pt-PT",
           start_url: "./",
           scope: "./",
@@ -60,7 +64,8 @@ export default defineConfig(({ mode }) => {
           ],
         },
         workbox: {
-          // App shell only. The private catalog is never cached by the service worker.
+          // App shell only. The catalog (catalog/*.json) is fetched by the app on each start and stored
+          // in IndexedDB, so a new deploy's recipes arrive without waiting for a service-worker update.
           globPatterns: ["**/*.{js,css,html,png,webmanifest}"],
           navigateFallback: "index.html",
           runtimeCaching: [],

@@ -5,25 +5,24 @@ Instructions for humans and coding agents working in this repository. `SPEC.md` 
 ## Product guardrails (never change without explicit owner approval)
 
 - No voice commands, speech synthesis, AI/LLM API calls in the app, direct Bimby/Thermomix integration or Cookidoo dependency.
-- Recipes are private. Never publish the catalog publicly, never commit secrets, never put credentials in the client bundle, logs or catalog.
-- Device credentials are read-only and revocable. No GitHub tokens on devices.
+- Recipes are public (owner decision, 2026-12-09): the catalog is bundled into the app and served from GitHub Pages. Keep the site `noindex`. Never commit secrets; the app needs none.
+- Only publish recipe content that may be redistributed: attribute and link the source, and write instructions in your own words instead of copying third-party text.
 - The UI is Portuguese (pt-PT). Code, comments, docs and commit messages are English.
 - Recipe text is rendered as plain text only (no HTML, no `dangerouslySetInnerHTML`; ESLint enforces this).
-- No billable cloud resources are created by agents. Deployment steps are documented in `docs/setup.md` for the owner to run.
+- No billable services. Hosting is free GitHub Pages; deployment is the `pages.yml` workflow (see `docs/setup.md`). Agents never change repository visibility or settings.
 
 ## Layout and boundaries
 
 ```
 packages/recipe-contract/  schema (JSON Schema 2020-12), TS types, semantic validator, fixtures. No I/O.
 recipes/                   one JSON file per recipe: recipes/<id>.json. Canonical recipe store.
-scripts/                   repo tooling: validate, revision check, catalog build, mock server, dev runner.
-infra/worker/              Cloudflare Worker: authenticated read-only catalog API. Imports nothing from apps/.
-apps/pwa/                  React PWA. May import recipe-contract. Never imports infra/ or scripts/.
+scripts/                   repo tooling: validate, revision check, catalog build.
+apps/pwa/                  React PWA. May import recipe-contract. Its build plugin (apps/pwa/build/) reuses scripts/lib/catalog.ts; app code under src/ never imports scripts/.
 docs/                      ADRs, setup/deploy runbook, TM6 rules, test evidence.
-.github/workflows/         PR checks (no secrets) and main-only release.
+.github/workflows/         PR checks (ci.yml) and main-only GitHub Pages deploy (pages.yml). No secrets.
 ```
 
-Dependency direction: `apps/pwa -> packages/recipe-contract <- scripts`, `infra/worker` is standalone (the mock server in `scripts/` reuses its handler).
+Dependency direction: `apps/pwa -> packages/recipe-contract <- scripts`; `apps/pwa/build -> scripts/lib` (build time only).
 
 ## Commands (Node 26, run from repo root)
 
@@ -35,11 +34,12 @@ Dependency direction: `apps/pwa -> packages/recipe-contract <- scripts`, `infra/
 | Unit/integration tests | `npm test` |
 | Validate all recipes (schema + semantics + duplicates) | `npm run validate` |
 | Revision check against a base ref | `npm run check:revisions -- --base origin/main` |
-| Build deterministic catalog | `npm run build:catalog` (output `dist/catalog/`) |
-| Production build (PWA + worker dry run) | `npm run build` |
+| Build deterministic catalog (inspection only) | `npm run build:catalog` (output `dist/catalog/`) |
+| Production build (PWA with bundled catalog, `apps/pwa/dist`) | `npm run build` |
 | Everything CI runs | `npm run check` |
 | Regenerate standalone schema validator | `npm run generate -w packages/recipe-contract` |
-| Local mock API + PWA | `npm run dev` |
+| PWA dev server (serves the catalog from `recipes/` live) | `npm run dev` |
+| Preview the production build | `npm run preview` |
 | Browser E2E (Playwright) | `npm run e2e` (needs `npx playwright install chromium webkit`) |
 
 Rules for code changes:
@@ -73,7 +73,8 @@ This section is for the external editorial agent (ChatGPT Project, coding agent,
    - Never guess a missing time, temperature, speed, mode or TM6 compatibility. Put "TM6" in `compatibleModels` only when the source states TM6 (or the owner confirms). Special modes not in the schema use `mode: "other"` with `modeLabel`; the validator blocks those on purpose: stop and ask.
    - Preserve all safety text (measuring cup, lid, basket, simmering basket, splash guard, hot liquids) in `warnings` of the relevant step, verbatim in meaning.
 6. **Validate:** `npm ci && npm run validate && npm run build:catalog`. Fix your JSON, never the validator. Warnings must be listed in the PR.
-7. **Branch and PR:** branch `recipe/<id>`, one recipe per PR. PR body must contain: source link and attribution, summary of changes, `npm run validate` output, every uncertainty or deviation, and the statement that culinary content still needs human review. Never merge; never push to `main`.
+6b. **Public content:** the merged recipe is published on the public site. Keep `source` attribution, and write `instruction` text in your own words; do not paste long passages from the source. Do not include photos.
+7. **Branch and PR:** branch `recipe/<id>`, one recipe per PR. PR body must contain: source link and attribution, summary of changes, `npm run validate` output, every uncertainty or deviation, and the statement that culinary content still needs human review. Never merge; never push to `main`. Merging (by the owner) redeploys the site automatically.
 8. **Stop conditions (ask the owner, do not open a PR):** source inaccessible or not permitted; missing or contradictory quantities, times, temperatures or speeds; unsupported/ambiguous machine mode; unclear TM6 compatibility for machine steps; anything that would require a schema or app change.
 
 ### Manual fallback (no GitHub or no Node)

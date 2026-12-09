@@ -1,6 +1,6 @@
 # ADR 0003: Private catalog distribution (R2 + Worker), local mock
 
-Status: accepted (2026-12-09), cloud deployment not yet performed
+Status: superseded by ADR 0005 (2026-12-09). Never deployed. The Worker, R2 publishing, device tokens and pairing were removed.
 
 ## Decision
 - Git `main` is the canonical recipe store. A deterministic builder produces `releases/{catalogVersion}/catalog.json` (immutable) and `manifest.json` (mutable pointer, published last).

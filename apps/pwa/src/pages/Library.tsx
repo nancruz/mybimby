@@ -4,7 +4,6 @@ import { db, getActiveCatalog } from "../lib/db.ts";
 import { categories, filterRecipes } from "../lib/search.ts";
 import { formatTotalTime } from "../lib/format.ts";
 import { href } from "../lib/router.ts";
-import { getPairing } from "../lib/settings.ts";
 import { useOnline } from "../lib/useOnline.ts";
 import { FavoriteButton } from "../components/FavoriteButton.tsx";
 import { SyncStatus } from "../components/SyncStatus.tsx";
@@ -13,7 +12,6 @@ export function Library() {
   const catalog = useLiveQuery(() => getActiveCatalog(), [], null);
   const favorites = useLiveQuery(() => db.favorites.toArray(), []);
   const active = useLiveQuery(() => db.sessions.where("status").equals("active").toArray(), []) ?? [];
-  const pairing = useLiveQuery(() => getPairing(), []);
   const online = useOnline();
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<string | null>(null);
@@ -47,16 +45,12 @@ export function Library() {
       {!catalog ? (
         <section className="card" aria-labelledby="primeira">
           <h2 id="primeira">Ainda não há receitas neste dispositivo</h2>
-          {!pairing?.token ? (
-            <p>
-              Para começar, abre <a href={href.settings()}>Definições</a>, introduz o código de acesso deste dispositivo e sincroniza.
-            </p>
-          ) : !online ? (
+          {!online ? (
             <p role="alert">Sem ligação à Internet. A primeira sincronização precisa de Internet; depois as receitas ficam disponíveis offline.</p>
           ) : (
-            <p>Carrega em “Atualizar receitas” para descarregar a biblioteca.</p>
+            <p>A descarregar a biblioteca. Se não aparecer, carrega em “Atualizar receitas”.</p>
           )}
-          {pairing?.token && <SyncStatus />}
+          <SyncStatus />
         </section>
       ) : (
         <>
