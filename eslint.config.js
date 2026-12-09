@@ -23,6 +23,10 @@ export default tseslint.config(
     },
   },
   {
+    files: ["**/test/**/*.ts", "**/*.test.ts", "**/*.test.tsx"],
+    rules: { "@typescript-eslint/no-explicit-any": "off" },
+  },
+  {
     files: ["apps/pwa/src/**/*.{ts,tsx}"],
     plugins: { "react-hooks": reactHooks },
     rules: {

@@ -1,0 +1,29 @@
+/**
+ * Builds the deterministic catalog:
+ *   <out>/releases/<catalogVersion>/catalog.json  (immutable)
+ *   <out>/manifest.json                             (pointer, written last)
+ * Fails on any validation error.
+ */
+import { mkdirSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { argValue } from "./lib/args.ts";
+import { buildCatalog, formatReport, validateDirectory } from "./lib/catalog.ts";
+
+const root = fileURLToPath(new URL("../", import.meta.url));
+const dir = argValue("dir", join(root, "recipes"))!;
+const out = argValue("out", join(root, "dist/catalog"))!;
+
+const report = validateDirectory(dir);
+if (!report.ok) {
+  console.error(formatReport(report, root));
+  console.error("Catalog build aborted: validation failed.");
+  process.exit(1);
+}
+const recipes = report.loaded.flatMap((l) => (l.recipe ? [l.recipe] : []));
+const built = buildCatalog(recipes);
+const releaseDir = join(out, "releases", built.manifest.catalogVersion);
+mkdirSync(releaseDir, { recursive: true });
+writeFileSync(join(releaseDir, "catalog.json"), built.catalogJson);
+writeFileSync(join(out, "manifest.json"), built.manifestJson);
+console.log(JSON.stringify(built.manifest));

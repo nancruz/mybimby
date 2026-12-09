@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "id": "fixture-edge-cases",
+  "revision": 3,
+  "title": "Fixture: casos limite",
+  "locale": "pt-PT",
+  "category": "Testes",
+  "tags": [],
+  "compatibleModels": ["TM6", "TM5"],
+  "servings": null,
+  "prepTimeSeconds": null,
+  "totalTimeSeconds": null,
+  "source": { "url": "https://example.com/receitas/casos-limite", "author": null, "title": null, "retrievedAt": "2026-01-31" },
+  "ingredients": [
+    { "id": "salsa", "name": "salsa", "amount": { "kind": "text", "text": "1 raminho pequeno" } },
+    { "id": "frango", "name": "peito de frango", "amount": { "kind": "range", "min": 400, "max": 500, "unit": "g" } },
+    { "id": "agua", "name": "água", "amount": { "kind": "exact", "value": 0.5, "unit": "l" } }
+  ],
+  "accessories": ["Varoma", "cesto"],
+  "steps": [
+    {
+      "id": "picar-turbo",
+      "kind": "machine",
+      "instruction": "Pica 1 raminho pequeno de salsa com 3 impulsos turbo de 0,5 seg.",
+      "ingredientUses": [{ "ingredientId": "salsa" }],
+      "accessories": [],
+      "warnings": [],
+      "operation": { "mode": "turbo", "durationSeconds": 0.5, "repetitions": 3, "temperature": { "kind": "none" }, "speed": { "kind": "none" }, "reverse": false, "sourceSettingText": "Turbo/0,5 seg/3 vezes" }
+    },
+    {
+      "id": "vapor",
+      "kind": "machine",
+      "instruction": "Coloca 0,5 l de água no copo, 400 a 500 g de frango no Varoma e coze 25 min/Varoma/vel 1.",
+      "ingredientUses": [
+        { "ingredientId": "agua", "amount": { "kind": "exact", "value": 0.5, "unit": "l" } },
+        { "ingredientId": "frango", "amount": { "kind": "range", "min": 400, "max": 500, "unit": "g" } }
+      ],
+      "accessories": ["Varoma"],
+      "warnings": ["Retira o Varoma com cuidado: o vapor sai quente."],
+      "operation": { "mode": "standard", "durationSeconds": 1500, "temperature": { "kind": "varoma" }, "speed": { "kind": "numeric", "value": 1 }, "reverse": false, "sourceSettingText": "25 min/Varoma/vel 1" }
+    },
+    {
+      "id": "envolver",
+      "kind": "machine",
+      "instruction": "Envolve até ficar homogéneo, sem tempo definido, em velocidade colher e sentido inverso.",
+      "ingredientUses": [],
+      "accessories": [],
+      "warnings": [],
+      "operation": { "mode": "standard", "durationSeconds": null, "temperature": { "kind": "celsius", "value": 90 }, "speed": { "kind": "spoon" }, "reverse": true, "sourceSettingText": "90 °C/inverso/vel colher" }
+    },
+    {
+      "id": "repousar",
+      "kind": "wait",
+      "instruction": "Deixa repousar.",
+      "ingredientUses": [],
+      "accessories": [],
+      "warnings": [],
+      "operation": null
+    }
+  ]
+}

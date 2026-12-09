@@ -1,0 +1,96 @@
+{
+  "schemaVersion": 1,
+  "id": "pao-simples-exemplo",
+  "revision": 1,
+  "title": "Pão simples (receita de exemplo)",
+  "locale": "pt-PT",
+  "category": "Pão e massas",
+  "tags": ["exemplo", "pão", "forno"],
+  "compatibleModels": ["TM6"],
+  "servings": null,
+  "prepTimeSeconds": 900,
+  "totalTimeSeconds": 6300,
+  "source": {
+    "url": "https://github.com/nancruz/mybimby/blob/main/recipes/pao-simples-exemplo.json",
+    "author": "MyBimby (receita original de teste, rever antes de cozinhar)",
+    "title": null,
+    "retrievedAt": "2026-12-09"
+  },
+  "ingredients": [
+    { "id": "agua", "name": "água", "amount": { "kind": "exact", "value": 300, "unit": "g" } },
+    { "id": "fermento", "name": "fermento de padeiro fresco", "amount": { "kind": "range", "min": 15, "max": 20, "unit": "g" } },
+    { "id": "farinha", "name": "farinha tipo 65", "amount": { "kind": "exact", "value": 500, "unit": "g" } },
+    { "id": "sal", "name": "sal", "amount": { "kind": "exact", "value": 1.5, "unit": "colher de chá" } },
+    { "id": "azeite", "name": "azeite", "amount": { "kind": "exact", "value": 20, "unit": "g" } }
+  ],
+  "accessories": ["espátula"],
+  "steps": [
+    {
+      "id": "ativar-fermento",
+      "kind": "machine",
+      "instruction": "Coloca no copo 300 g de água e 15 a 20 g de fermento e programa 2 min/37 °C/vel 2.",
+      "ingredientUses": [
+        { "ingredientId": "agua", "amount": { "kind": "exact", "value": 300, "unit": "g" } },
+        { "ingredientId": "fermento", "amount": { "kind": "range", "min": 15, "max": 20, "unit": "g" } }
+      ],
+      "accessories": [],
+      "warnings": [],
+      "operation": {
+        "mode": "standard",
+        "durationSeconds": 120,
+        "temperature": { "kind": "celsius", "value": 37 },
+        "speed": { "kind": "numeric", "value": 2 },
+        "reverse": false,
+        "sourceSettingText": "2 min/37 °C/vel 2"
+      }
+    },
+    {
+      "id": "amassar",
+      "kind": "machine",
+      "instruction": "Junta 500 g de farinha, 1,5 colher de chá de sal e 20 g de azeite e amassa 2 min/modo amassar.",
+      "ingredientUses": [
+        { "ingredientId": "farinha", "amount": { "kind": "exact", "value": 500, "unit": "g" } },
+        { "ingredientId": "sal", "amount": { "kind": "exact", "value": 1.5, "unit": "colher de chá" } },
+        { "ingredientId": "azeite", "amount": { "kind": "exact", "value": 20, "unit": "g" } }
+      ],
+      "accessories": [],
+      "warnings": [],
+      "operation": {
+        "mode": "knead",
+        "durationSeconds": 120,
+        "temperature": { "kind": "none" },
+        "speed": { "kind": "none" },
+        "reverse": false,
+        "sourceSettingText": "2 min/modo amassar"
+      }
+    },
+    {
+      "id": "levedar",
+      "kind": "wait",
+      "instruction": "Retira a massa com a ajuda da espátula, forma uma bola e deixa levedar, tapada, durante cerca de 1 hora num local morno.",
+      "ingredientUses": [],
+      "accessories": ["espátula"],
+      "warnings": [],
+      "durationSeconds": 3600,
+      "operation": null
+    },
+    {
+      "id": "moldar",
+      "kind": "manual",
+      "instruction": "Pré-aquece o forno a 220 °C. Molda o pão e coloca-o num tabuleiro com papel vegetal.",
+      "ingredientUses": [],
+      "accessories": [],
+      "warnings": [],
+      "operation": null
+    },
+    {
+      "id": "cozer-forno",
+      "kind": "manual",
+      "instruction": "Coze no forno a 220 °C durante cerca de 30 minutos, até o pão soar oco quando batido por baixo.",
+      "ingredientUses": [],
+      "accessories": [],
+      "warnings": ["Usa luvas de forno para retirar o tabuleiro."],
+      "operation": null
+    }
+  ]
+}

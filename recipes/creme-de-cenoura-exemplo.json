@@ -1,0 +1,143 @@
+{
+  "schemaVersion": 1,
+  "id": "creme-de-cenoura-exemplo",
+  "revision": 1,
+  "title": "Creme de cenoura (receita de exemplo)",
+  "locale": "pt-PT",
+  "category": "Sopas",
+  "tags": ["exemplo", "sopa", "vegetariano"],
+  "compatibleModels": ["TM6"],
+  "servings": 4,
+  "prepTimeSeconds": 600,
+  "totalTimeSeconds": 2400,
+  "source": {
+    "url": "https://github.com/nancruz/mybimby/blob/main/recipes/creme-de-cenoura-exemplo.json",
+    "author": "MyBimby (receita original de teste, rever antes de cozinhar)",
+    "title": "Creme de cenoura (receita de exemplo)",
+    "retrievedAt": "2026-12-09"
+  },
+  "ingredients": [
+    { "id": "cebola", "name": "cebola", "amount": { "kind": "exact", "value": 1, "unit": "unidade" }, "note": "cortada em quartos" },
+    { "id": "alho", "name": "alho", "amount": { "kind": "exact", "value": 1, "unit": "dente" } },
+    { "id": "azeite", "name": "azeite", "amount": { "kind": "exact", "value": 20, "unit": "g" } },
+    { "id": "cenoura", "name": "cenoura", "amount": { "kind": "exact", "value": 500, "unit": "g" }, "note": "em pedaços" },
+    { "id": "batata", "name": "batata", "amount": { "kind": "exact", "value": 150, "unit": "g" }, "note": "em pedaços" },
+    { "id": "agua", "name": "água", "amount": { "kind": "exact", "value": 700, "unit": "g" } },
+    { "id": "sal", "name": "sal", "amount": { "kind": "text", "text": "q.b." } },
+    { "id": "pimenta", "name": "pimenta", "amount": { "kind": "text", "text": "q.b." } }
+  ],
+  "accessories": ["espátula", "copo medida"],
+  "steps": [
+    {
+      "id": "preparar-legumes",
+      "kind": "manual",
+      "instruction": "Descasca a cebola e o dente de alho e corta a cebola em quartos.",
+      "ingredientUses": [{ "ingredientId": "cebola" }, { "ingredientId": "alho" }],
+      "accessories": [],
+      "warnings": [],
+      "operation": null
+    },
+    {
+      "id": "picar",
+      "kind": "machine",
+      "instruction": "Coloca no copo 1 cebola e 1 dente de alho e pica 5 seg/vel 5.",
+      "ingredientUses": [
+        { "ingredientId": "cebola", "amount": { "kind": "exact", "value": 1, "unit": "unidade" } },
+        { "ingredientId": "alho", "amount": { "kind": "exact", "value": 1, "unit": "dente" } }
+      ],
+      "accessories": [],
+      "warnings": [],
+      "operation": {
+        "mode": "standard",
+        "durationSeconds": 5,
+        "temperature": { "kind": "none" },
+        "speed": { "kind": "numeric", "value": 5 },
+        "reverse": false,
+        "sourceSettingText": "5 seg/vel 5"
+      }
+    },
+    {
+      "id": "raspar",
+      "kind": "manual",
+      "instruction": "Com a espátula, junta no fundo do copo o que ficou nas paredes.",
+      "ingredientUses": [],
+      "accessories": ["espátula"],
+      "warnings": [],
+      "operation": null
+    },
+    {
+      "id": "refogar",
+      "kind": "machine",
+      "instruction": "Adiciona 20 g de azeite e refoga 3 min/120 °C/vel 1.",
+      "ingredientUses": [{ "ingredientId": "azeite", "amount": { "kind": "exact", "value": 20, "unit": "g" } }],
+      "accessories": [],
+      "warnings": [],
+      "operation": {
+        "mode": "standard",
+        "durationSeconds": 180,
+        "temperature": { "kind": "celsius", "value": 120 },
+        "speed": { "kind": "numeric", "value": 1 },
+        "reverse": false,
+        "sourceSettingText": "3 min/120 °C/vel 1"
+      }
+    },
+    {
+      "id": "cozer",
+      "kind": "machine",
+      "instruction": "Junta 500 g de cenoura, 150 g de batata, 700 g de água e sal q.b. Coze 20 min/100 °C/vel 1.",
+      "ingredientUses": [
+        { "ingredientId": "cenoura", "amount": { "kind": "exact", "value": 500, "unit": "g" } },
+        { "ingredientId": "batata", "amount": { "kind": "exact", "value": 150, "unit": "g" } },
+        { "ingredientId": "agua", "amount": { "kind": "exact", "value": 700, "unit": "g" } },
+        { "ingredientId": "sal" }
+      ],
+      "accessories": ["copo medida"],
+      "warnings": ["Coloca o copo medida na abertura da tampa."],
+      "operation": {
+        "mode": "standard",
+        "durationSeconds": 1200,
+        "temperature": { "kind": "celsius", "value": 100 },
+        "speed": { "kind": "numeric", "value": 1 },
+        "reverse": false,
+        "sourceSettingText": "20 min/100 °C/vel 1"
+      }
+    },
+    {
+      "id": "arrefecer",
+      "kind": "wait",
+      "instruction": "Deixa arrefecer 5 minutos antes de triturar.",
+      "ingredientUses": [],
+      "accessories": [],
+      "warnings": [],
+      "durationSeconds": 300,
+      "operation": null
+    },
+    {
+      "id": "triturar",
+      "kind": "machine",
+      "instruction": "Tritura 1 min/vel 5-10, aumentando a velocidade progressivamente.",
+      "ingredientUses": [],
+      "accessories": ["copo medida"],
+      "warnings": [
+        "O conteúdo está quente: mantém o copo medida colocado e aumenta a velocidade de forma gradual."
+      ],
+      "operation": {
+        "mode": "standard",
+        "durationSeconds": 60,
+        "temperature": { "kind": "none" },
+        "speed": { "kind": "progressive", "from": 5, "to": 10 },
+        "reverse": false,
+        "sourceSettingText": "1 min/vel 5-10 progressivamente"
+      }
+    },
+    {
+      "id": "servir",
+      "kind": "manual",
+      "instruction": "Retifica os temperos com pimenta q.b. e serve.",
+      "ingredientUses": [{ "ingredientId": "pimenta" }],
+      "accessories": [],
+      "warnings": [],
+      "operation": null
+    }
+  ]
+}
