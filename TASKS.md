@@ -36,7 +36,7 @@ Status values: **done** = implemented with the evidence listed; **partial** = im
 | T04 | partial | Semantic validator + 32 tests (incl. collection, revision, catalog/manifest checks). TM6 limits documented in `docs/tm6-rules.md`; several marked **verify** because the official Vorwerk PDF was unreachable from the build environment. |
 | T05 | partial | `AGENTS.md` workflow + reusable prompt + manual fallback. Not exercised end to end with a real permitted source (that is T19 / the separate agent). |
 | T06 | done | `scripts/build-catalog.ts`, `check-revisions.ts`; determinism, immutability, failure on invalid input tested (scripts tests). Same version `2440b74e47a8a588` on repeated builds. |
-| T07 | partial | `.github/workflows/ci.yml` (`contents: read`, no secrets, `pull_request`). First run on PR #1 failed (vitest project roots), fixed; green status must be confirmed on the PRs. |
+| T07 | partial | `.github/workflows/ci.yml` (`contents: read`, no secrets, `pull_request`). First run on PR #1 failed (vitest project roots), fixed. `check` green on PRs #1, #2, #3; `e2e` green on #3 (run 48321428363). Branch protection not configured (owner setting). |
 | T08 | done (local) | Worker handler: GET/HEAD allowlist, bearer token hashes, 401/403, CORS allowlist, `private, no-store`, 304 after auth; 27 tests + HTTP integration tests via mock. `wrangler deploy --dry-run` builds. Not deployed: no credentials. |
 | T09 | partial | `release.yml` (main only, `production` environment, disabled until `MYBIMBY_DEPLOY=true`), publish/rollback scripts tested against a filesystem store, dry-run mode. Never run against R2. |
 | T10 | done | Vite + React PWA, pt-PT, manifest, icons, Workbox app-shell precache, strict CSP; `npm run build` OK. Installability on iPhone unverified. |
@@ -46,7 +46,7 @@ Status values: **done** = implemented with the evidence listed; **partial** = im
 | T14 | done | Checklist, one step, machine settings, ≥48 px nav, pinned revision, finish/restart with confirmation, reload resume; tests + E2E. |
 | T15 | partial | Wake lock controller (feature detection, reacquire, release) and deadline timer with best-effort beep; unit tests + E2E. Real device behaviour unverified. |
 | T16 | done | Export/import without credentials (validated, no overwrite), unpair, clear library, two-step confirmation; tests + E2E. |
-| T17 | partial | 10 Playwright scenarios pass on Chromium (Pixel 7 profile) locally, 30/30 with `--repeat-each=3`. WebKit could not be downloaded in the build container; CI job runs both and must be checked. |
+| T17 | done (automated) | 10 Playwright scenarios: locally 10/10 Chromium (30/30 with `--repeat-each=3`); GitHub Actions run 48321428363: 20/20 passed on Chromium (Pixel 7) and WebKit (iPhone 15 profile), no retries. Simulated WebKit is not a real iPhone (see T18). |
 | T18 | partial | `docs/setup.md` (install, Cloudflare, secrets, tokens, release, rollback, backup). No production deployment. Physical iPhone checklist below: **all unverified**. |
 | T19 | pending | P1. |
 | T20 | pending | P1. |
