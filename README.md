@@ -16,6 +16,6 @@ npm run check        # lint, typecheck, unit tests, recipe validation, catalog b
 npm run dev          # builds the catalog, starts the mock catalog API on :8787 and the PWA on :5173
 ```
 
-Open http://localhost:5173, go to **Definições**, keep the API URL `http://localhost:8787`, paste the development token `dev-token-change-me` and press **Emparelhar e sincronizar**.
+Open http://localhost:5173, go to **Definições**, keep the API URL `http://localhost:8787`, paste the development token `dev-token-change-me-0123456789abcdef` and press **Emparelhar e sincronizar**.
 
 See `docs/setup.md` for deployment, token provisioning, backup and rollback.
