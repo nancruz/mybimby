@@ -9,13 +9,14 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Plugin } from "vite";
+import { localImages } from "../../../scripts/lib/images.ts";
 import { type BuiltCatalog, buildCatalog, formatReport, validateDirectory } from "../../../scripts/lib/catalog.ts";
 
 export function buildCatalogFrom(recipesDir: string, root: string): BuiltCatalog & { images: string[] } {
   const report = validateDirectory(recipesDir);
   if (!report.ok) throw new Error(`Recipe validation failed:\n${formatReport(report, root)}`);
   const recipes = report.loaded.flatMap((l) => (l.recipe ? [l.recipe] : []));
-  return { ...buildCatalog(recipes), images: recipes.flatMap((r) => (r.image ? [r.image.file] : [])) };
+  return { ...buildCatalog(recipes), images: localImages(recipes).map((i) => i.file) };
 }
 
 export function catalogPlugin(repoRoot: string, recipesDir = join(repoRoot, "recipes")): Plugin {

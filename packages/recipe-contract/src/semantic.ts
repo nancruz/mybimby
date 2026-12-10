@@ -1,4 +1,4 @@
-import type { Amount, MachineOperation, Recipe } from "./types.ts";
+import { type Amount, type MachineOperation, type Recipe, isLinkedImage } from "./types.ts";
 import { isAllowedUnit } from "./units.ts";
 import { TM6 } from "./tm6.ts";
 
@@ -116,6 +116,10 @@ function hostOf(url: string): string | null {
 
 function checkImage(recipe: Recipe, issues: Issue[]): void {
   const img = recipe.image!;
+  if (isLinkedImage(img)) {
+    if (!hostOf(img.url)) issues.push(err("image.url", "Not a valid URL."));
+    return;
+  }
   const stem = img.file.replace(/\.(webp|jpg)$/, "");
   if (stem !== recipe.id && !stem.startsWith(`${recipe.id}-`)) {
     issues.push(err("image.file", `Image file name must start with the recipe id ("${recipe.id}.webp" or "${recipe.id}-<n>.webp").`));
@@ -127,7 +131,7 @@ function checkImage(recipe: Recipe, issues: Issue[]): void {
   const photoHost = url ? hostOf(url) : null;
   const sourceHost = hostOf(recipe.source.url);
   if (photoHost && sourceHost && photoHost === sourceHost) {
-    issues.push(err("image.credit.url", "The photo comes from the recipe source site. Use your own photo or an openly licensed one instead."));
+    issues.push(err("image.credit.url", "Do not store a copy of the recipe source's photo in the repository; link it instead with image.url."));
   }
   const ratio = img.width / img.height;
   if (ratio < 1 || ratio > 2.5) {

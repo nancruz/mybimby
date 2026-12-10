@@ -33,6 +33,8 @@ describe("JSON schema", () => {
     const r = base();
     r.image = photo();
     expect(schemaIssues(r)).toEqual([]);
+    r.image = { url: "https://example.org/fotos/sopa.jpg?w=1200", alt: "Foto", width: 1200, height: 800 };
+    expect(schemaIssues(r)).toEqual([]);
   });
 
   it("accepts the example recipes, edge cases and typed fixture", () => {
@@ -60,6 +62,10 @@ describe("JSON schema", () => {
     ["image without alt text", (r) => (r.image = { ...photo(), alt: " " })],
     ["image with http credit url", (r) => (r.image = { ...photo(), credit: { author: "A", license: "CC0-1.0", url: "http://x.org" } })],
     ["image with extra field", (r) => (r.image = { ...photo(), html: "<b>" })],
+    ["linked image over http", (r) => (r.image = { url: "http://example.org/a.jpg", alt: "Foto" })],
+    ["linked image without alt", (r) => (r.image = { url: "https://example.org/a.jpg" })],
+    ["linked image with javascript url", (r) => (r.image = { url: "javascript:alert(1)", alt: "Foto" })],
+    ["image with both url and file", (r) => (r.image = { ...photo(), url: "https://example.org/a.jpg" })],
     ["non-http source url", (r) => (r.source.url = "ftp://x")],
     ["no ingredients", (r) => (r.ingredients = [])],
     ["exact amount without unit", (r) => delete r.ingredients[0].amount.unit],

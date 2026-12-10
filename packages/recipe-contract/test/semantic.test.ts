@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { checkRevision, normalizeSourceUrl, validateCollection, validateRecipeSemantics } from "../src/semantic.ts";
 import { validateRecipe, validateCatalog, isCatalogManifest } from "../src/validate.ts";
 import { canonicalJson } from "../src/canonical.ts";
-import type { Recipe } from "../src/types.ts";
+import type { LocalImage, Recipe } from "../src/types.ts";
 import { typedRecipe } from "../fixtures/typed.ts";
 import { clone, edgeCases, exampleRecipes } from "./helpers.ts";
 
@@ -133,7 +133,7 @@ describe("canonical JSON", () => {
 });
 
 describe("recipe photo rules", () => {
-  const withImage = (credit: Partial<NonNullable<Recipe["image"]>["credit"]> = {}, file?: string): Recipe => {
+  const withImage = (credit: Partial<LocalImage["credit"]> = {}, file?: string): Recipe & { image: LocalImage } => {
     const r = clone(exampleRecipes().find((x) => x.id === "creme-de-cenoura-exemplo")!);
     r.image = {
       file: file ?? `${r.id}.webp`,
@@ -143,7 +143,7 @@ describe("recipe photo rules", () => {
       alt: "Taça de sopa",
       credit: { author: "Nuno", license: "own", url: null, ...credit },
     };
-    return r;
+    return r as Recipe & { image: LocalImage };
   };
   const errorPaths = (r: Recipe) => errors(r).map((i) => i.path);
 
@@ -161,10 +161,16 @@ describe("recipe photo rules", () => {
     expect(errorPaths(withImage({ license: "Unsplash", author: "Ana" }))).toEqual(["image.credit.url"]);
   });
 
-  it("rejects photos taken from the recipe source site", () => {
+  it("rejects stored copies of the recipe source's photo", () => {
     const r = withImage({ license: "CC-BY-4.0", author: "Ana" });
-    r.image!.credit.url = new URL("/foto.jpg", r.source.url).href;
-    expect(errors(r).map((i) => i.message).join()).toMatch(/comes from the recipe source site/);
+    r.image.credit.url = new URL("/foto.jpg", r.source.url).href;
+    expect(errors(r).map((i) => i.message).join()).toMatch(/link it instead/);
+  });
+
+  it("accepts a photo linked from the recipe source", () => {
+    const r = clone(exampleRecipes().find((x) => x.id === "creme-de-cenoura-exemplo")!);
+    r.image = { url: new URL("/fotos/sopa.jpg", r.source.url).href, alt: "Taça de sopa" };
+    expect(validateRecipe(r, today).issues).toEqual([]);
   });
 
   it("warns about portrait or very wide covers", () => {

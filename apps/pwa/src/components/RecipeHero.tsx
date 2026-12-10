@@ -3,8 +3,8 @@ import type { RecipeImage } from "@mybimby/recipe-contract";
 import { imageUrl } from "../lib/images.ts";
 
 /**
- * Recipe cover. Shows the recipe's own photo when it has one (lazy loaded); otherwise, or if the
- * photo cannot load (e.g. offline before it was ever seen), a gradient picked deterministically from
+ * Recipe cover. Shows the recipe's photo when it has one (stored or linked, lazy loaded); otherwise,
+ * or if the photo cannot load (offline before it was seen, or the linked site removed it), a gradient picked deterministically from
  * the recipe id plus a symbol for the category. Classes only: the CSP forbids inline style attributes.
  */
 const CATEGORY_SYMBOL: [RegExp, string][] = [
@@ -51,6 +51,8 @@ export function RecipeHero({ id, category, image, size = "lg" }: Props) {
           height={image.height}
           loading="lazy"
           decoding="async"
+          // Linked photos come from other sites: send no referrer.
+          referrerPolicy="no-referrer"
           onError={() => setFailed(true)}
         />
       ) : (

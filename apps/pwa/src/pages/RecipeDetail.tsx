@@ -3,6 +3,7 @@ import { getActiveCatalog } from "../lib/db.ts";
 import { formatAmount, formatTotalTime } from "../lib/format.ts";
 import { href, navigate } from "../lib/router.ts";
 import { activeSessionFor, startOrResume } from "../lib/sessions.ts";
+import { isLinkedImage } from "@mybimby/recipe-contract";
 import { licenseLabel } from "../lib/images.ts";
 import { FavoriteButton } from "../components/FavoriteButton.tsx";
 import { RecipeHero } from "../components/RecipeHero.tsx";
@@ -146,7 +147,15 @@ export function RecipeDetail({ id }: { id: string }) {
         <p className="muted">
           Consultada em {recipe.source.retrievedAt} · revisão {recipe.revision}
         </p>
-        {recipe.image && (
+        {recipe.image && isLinkedImage(recipe.image) && (
+          <p className="muted" data-testid="photo-credit">
+            Foto: da{" "}
+            <a href={recipe.source.url} target="_blank" rel="noopener noreferrer">
+              fonte original
+            </a>
+          </p>
+        )}
+        {recipe.image && !isLinkedImage(recipe.image) && (
           <p className="muted" data-testid="photo-credit">
             Foto:{" "}
             {recipe.image.credit.url ? (

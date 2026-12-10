@@ -1,12 +1,12 @@
 /**
- * Recipe cover photos: recipes/images/<file>. Checks that each referenced photo exists, is small
+ * Recipe cover photos stored in recipes/images/<file> (linked photos are not checked here). Checks that each referenced photo exists, is small
  * enough for phones, matches its declared format, size and SHA-256. No image libraries: only the
  * JPEG and WebP headers are read.
  */
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
-import type { Issue, Recipe } from "@mybimby/recipe-contract";
+import { type Issue, type LocalImage, type Recipe, isLinkedImage } from "@mybimby/recipe-contract";
 
 /** Larger photos must be compressed first (see docs/photos.md). */
 export const MAX_IMAGE_BYTES = 200 * 1024;
@@ -55,7 +55,7 @@ export function readImageInfo(b: Buffer): ImageInfo | null {
 
 export function checkRecipeImage(recipe: Recipe, imagesDir: string): Issue[] {
   const img = recipe.image;
-  if (!img) return [];
+  if (!img || isLinkedImage(img)) return [];
   const issues: Issue[] = [];
   const err = (path: string, message: string) => issues.push({ level: "error", path, message });
   const file = join(imagesDir, img.file);
@@ -84,8 +84,13 @@ export function checkRecipeImage(recipe: Recipe, imagesDir: string): Issue[] {
 /** Photos in recipes/images/ that no recipe uses (they would not be published). */
 export function unusedImages(imagesDir: string, recipes: readonly Recipe[]): Issue[] {
   if (!existsSync(imagesDir)) return [];
-  const used = new Set(recipes.flatMap((r) => (r.image ? [r.image.file] : [])));
+  const used = new Set(localImages(recipes).map((i) => i.file));
   return readdirSync(imagesDir)
     .filter((f) => !f.startsWith(".") && !used.has(f))
     .map((f) => ({ level: "warning" as const, path: `images/${f}`, message: "Not used by any recipe." }));
+}
+
+/** Photos stored in recipes/images/ (linked photos are not part of the build). */
+export function localImages(recipes: readonly Recipe[]): LocalImage[] {
+  return recipes.flatMap((r) => (r.image && !isLinkedImage(r.image) ? [r.image] : []));
 }

@@ -12,7 +12,8 @@ function csp(): Plugin {
     "default-src 'self'",
     "script-src 'self'",
     "style-src 'self'",
-    "img-src 'self' data:",
+    // https: for recipe photos linked from their original sites (sent without a referrer).
+    "img-src 'self' data: https:",
     "font-src 'self'",
     "connect-src 'self'",
     "manifest-src 'self'",
@@ -78,6 +79,16 @@ export default defineConfig(() => {
                 cacheName: "recipe-photos",
                 expiration: { maxEntries: 300, maxAgeSeconds: 60 * 60 * 24 * 365 },
                 cacheableResponse: { statuses: [200] },
+              },
+            },
+            {
+              // Linked photos from other sites: opaque responses, kept once seen for offline use.
+              urlPattern: ({ request, sameOrigin }) => !sameOrigin && request.destination === "image",
+              handler: "CacheFirst",
+              options: {
+                cacheName: "linked-recipe-photos",
+                expiration: { maxEntries: 150, maxAgeSeconds: 60 * 60 * 24 * 90, purgeOnQuotaError: true },
+                cacheableResponse: { statuses: [0, 200] },
               },
             },
           ],
