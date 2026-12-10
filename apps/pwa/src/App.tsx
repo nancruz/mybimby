@@ -7,6 +7,7 @@ import { RecipeDetail } from "./pages/RecipeDetail.tsx";
 import { Cook } from "./pages/Cook.tsx";
 import { Settings } from "./pages/Settings.tsx";
 import { UpdateBanner } from "./components/UpdateBanner.tsx";
+import { IconPot } from "./components/Icons.tsx";
 
 export function App() {
   const route = useRoute();
@@ -34,6 +35,7 @@ export function App() {
       </a>
       <header className="topbar">
         <a className="brand" href={href.library()}>
+          <IconPot className="brand-icon" />
           MyBimby
         </a>
         <nav aria-label="Principal">

@@ -55,8 +55,8 @@ export default defineConfig(() => {
           scope: "./",
           display: "standalone",
           orientation: "any",
-          background_color: "#fffdf5",
-          theme_color: "#14532d",
+          background_color: "#0e0f0e",
+          theme_color: "#0e0f0e",
           icons: [
             { src: "pwa-192.png", sizes: "192x192", type: "image/png" },
             { src: "pwa-512.png", sizes: "512x512", type: "image/png" },

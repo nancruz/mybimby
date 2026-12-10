@@ -8,6 +8,8 @@ import { finishSession, goToStep, restartSession, setTimer, stepIndex, toggleIng
 import { WAKE_LOCK_TEXT, useWakeLock } from "../lib/useWakeLock.ts";
 import { ConfirmButton } from "../components/ConfirmButton.tsx";
 import { StepTimer } from "../components/StepTimer.tsx";
+import { RecipeHero } from "../components/RecipeHero.tsx";
+import { IconChevronLeft, IconChevronRight, IconClock, IconGauge, IconPeople, IconReverse, IconThermometer, IconTimer, IconWarning } from "../components/Icons.tsx";
 
 const KIND_LABEL: Record<Step["kind"], string> = { manual: "Passo manual", machine: "Na Bimby", wait: "Espera" };
 
@@ -23,25 +25,39 @@ function MachineSettings({ step }: { step: Step }) {
   if (!op) return null;
   return (
     <section className="machine" aria-label="Programação da Bimby">
-      <dl className="machine-grid">
-        <div>
-          <dt>Tempo</dt>
-          <dd>{op.durationSeconds === null ? "Sem tempo indicado" : formatDuration(op.durationSeconds)}</dd>
+      <dl className="tiles">
+        <div className="tile">
+          <dt>
+            <IconTimer />
+            Tempo
+          </dt>
+          <dd className={op.durationSeconds === null ? "tile-value tile-value-sm" : "tile-value"}>{op.durationSeconds === null ? "Sem tempo indicado" : formatDuration(op.durationSeconds)}</dd>
         </div>
-        <div>
-          <dt>Temperatura</dt>
-          <dd>{formatTemperature(op.temperature)}</dd>
+        <div className="tile">
+          <dt>
+            <IconThermometer />
+            Temperatura
+          </dt>
+          <dd className={op.temperature.kind === "none" ? "tile-value tile-value-sm" : "tile-value"}>{formatTemperature(op.temperature)}</dd>
         </div>
-        <div>
-          <dt>Velocidade</dt>
-          <dd>{formatSpeed(op.speed)}</dd>
+        <div className="tile">
+          <dt>
+            <IconGauge />
+            Velocidade
+          </dt>
+          <dd className={op.speed.kind === "progressive" ? "tile-value tile-value-sm" : "tile-value"}>{formatSpeed(op.speed)}</dd>
         </div>
-        <div>
+      </dl>
+      <dl className="chips">
+        <div className={op.reverse ? "chip chip-alert" : "chip"}>
           <dt>Sentido</dt>
-          <dd>{op.reverse ? "⟲ Inverso" : "Normal"}</dd>
+          <dd>
+            {op.reverse && <IconReverse />}
+            {op.reverse ? "Inverso" : "Normal"}
+          </dd>
         </div>
         {op.mode !== "standard" && (
-          <div>
+          <div className="chip chip-alert">
             <dt>Modo</dt>
             <dd>{formatMode(op)}</dd>
           </div>
@@ -66,7 +82,7 @@ function Checklist({ session }: { session: CookingSession }) {
   };
   const r = session.recipe;
   return (
-    <section className="stack" aria-labelledby="separar">
+    <section className="stack checklist-section" aria-labelledby="separar">
       <h2 id="separar">Separa os ingredientes</h2>
       <ul className="plain checklist">
         {r.ingredients.map((i) => (
@@ -100,9 +116,7 @@ function StepView({ session, index }: { session: CookingSession; index: number }
   const seconds = timerSeconds(step);
   return (
     <section className="stack step" aria-labelledby="passo-titulo">
-      <p className="step-count" id="passo-titulo">
-        Passo {index + 1} de {r.steps.length} · {KIND_LABEL[step.kind]}
-      </p>
+      <p className={`kind kind-${step.kind}`}>{KIND_LABEL[step.kind]}</p>
       {step.ingredientUses.length > 0 && (
         <ul className="plain uses">
           {step.ingredientUses.map((u) => {
@@ -121,14 +135,17 @@ function StepView({ session, index }: { session: CookingSession; index: number }
         <div className="warning" role="note">
           {step.warnings.map((w) => (
             <p key={w}>
-              <strong>⚠ Atenção:</strong> {w}
+              <IconWarning />
+              <span>
+                <strong>Atenção:</strong> {w}
+              </span>
             </p>
           ))}
         </div>
       )}
       <MachineSettings step={step} />
       {step.accessories.length > 0 && (
-        <p>
+        <p className="muted">
           <strong>Acessórios:</strong> {step.accessories.join(", ")}
         </p>
       )}
@@ -139,11 +156,50 @@ function StepView({ session, index }: { session: CookingSession; index: number }
   );
 }
 
+function Progress({ index, total }: { index: number; total: number }) {
+  const done = index + 1;
+  const pct = index === -1 ? 0 : Math.round((done / total) * 100);
+  return (
+    <div className="progress">
+      <div className="progress-head">
+        <p className="step-count" id="passo-titulo">
+          {index === -1 ? `Preparação · ${total} passos` : `Passo ${done} de ${total}`}
+        </p>
+        <span className="progress-pct" aria-hidden="true">
+          {pct}%
+        </span>
+      </div>
+      <div className="segments" role="progressbar" aria-label="Progresso da receita" aria-valuemin={0} aria-valuemax={total} aria-valuenow={Math.max(done, 0)}>
+        {Array.from({ length: total }, (_, i) => (
+          <span key={i} className={i < done ? "seg seg-done" : i === done ? "seg seg-next" : "seg"} />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function IngredientsPanel({ session }: { session: CookingSession }) {
+  const r = session.recipe;
+  return (
+    <section className="ingredients-panel" id="ingredientes-painel" aria-label="Ingredientes">
+      <ul className="plain">
+        {r.ingredients.map((i) => (
+          <li key={i.id}>
+            <strong className="qty">{formatAmount(i.amount)}</strong> {i.name}
+            {i.note && <span className="muted">, {i.note}</span>}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 export function Cook({ sessionId }: { sessionId: string }) {
   const session = useLiveQuery(() => db.sessions.get(sessionId), [sessionId], null);
   const catalog = useLiveQuery(() => getActiveCatalog(), []);
   const isActive = session?.status === "active";
   const wake = useWakeLock(Boolean(isActive));
+  const [showIngredients, setShowIngredients] = useState(false);
 
   if (session === null) return <p>A carregar…</p>;
   if (!session) {
@@ -156,61 +212,103 @@ export function Cook({ sessionId }: { sessionId: string }) {
   }
   if (!isActive) {
     return (
-      <div className="stack">
+      <div className="stack panel">
+        <RecipeHero id={session.recipeId} category={session.recipe.category} />
         <h1>{session.recipe.title}</h1>
-        <p role="status">{session.status === "finished" ? "Receita terminada. Bom apetite!" : "Esta sessão foi encerrada."}</p>
-        <a className="btn btn-primary" href={href.recipe(session.recipeId)}>
+        <p role="status" className="lead">
+          {session.status === "finished" ? "Receita terminada. Bom apetite!" : "Esta sessão foi encerrada."}
+        </p>
+        <a className="btn btn-primary btn-lg" href={href.recipe(session.recipeId)}>
           Ver receita
         </a>
-        <a href={href.library()}>Voltar às receitas</a>
+        <a className="btn btn-ghost" href={href.library()}>
+          Voltar às receitas
+        </a>
       </div>
     );
   }
 
+  const r = session.recipe;
   const index = stepIndex(session);
-  const total = session.recipe.steps.length;
-  const latest = catalog?.recipes.find((r) => r.id === session.recipeId);
+  const total = r.steps.length;
+  const latest = catalog?.recipes.find((x) => x.id === session.recipeId);
   const newer = latest && latest.revision !== session.recipeRevision;
 
   return (
     <div className="stack cook">
-      <header className="stack-sm">
-        <a href={href.recipe(session.recipeId)}>← Sair (a sessão fica guardada)</a>
-        <h1>{session.recipe.title}</h1>
-        {newer && (
-          <p className="msg" role="status">
-            Existe uma revisão mais recente desta receita. Esta sessão continua com a revisão {session.recipeRevision}; recomeça para usar a nova.
-          </p>
-        )}
-        <p className={`wake wake-${wake}`} data-testid="wake-status">
-          {WAKE_LOCK_TEXT[wake]}
-        </p>
-      </header>
+      <a className="back" href={href.recipe(session.recipeId)}>
+        <IconChevronLeft />
+        Sair (a sessão fica guardada)
+      </a>
 
-      {index === -1 ? <Checklist session={session} /> : <StepView session={session} index={index} />}
+      <div className="panel stack">
+        <RecipeHero id={r.id} category={r.category} />
+        <header className="stack-sm">
+          <h1>{r.title}</h1>
+          <div className="meta-row">
+            <ul className="plain meta">
+              {r.totalTimeSeconds !== null && (
+                <li>
+                  <IconClock />
+                  {formatDuration(r.totalTimeSeconds)}
+                </li>
+              )}
+              {r.servings !== null && (
+                <li>
+                  <IconPeople />
+                  {r.servings} {r.servings === 1 ? "pessoa" : "pessoas"}
+                </li>
+              )}
+            </ul>
+            {index !== -1 && (
+              <button type="button" className="btn btn-pill" aria-expanded={showIngredients} aria-controls="ingredientes-painel" onClick={() => setShowIngredients((v) => !v)}>
+                Ingredientes
+              </button>
+            )}
+          </div>
+          {index !== -1 && showIngredients && <IngredientsPanel session={session} />}
+          {newer && (
+            <p className="msg" role="status">
+              Existe uma revisão mais recente desta receita. Esta sessão continua com a revisão {session.recipeRevision}; recomeça para usar a nova.
+            </p>
+          )}
+        </header>
 
-      <nav className="cook-nav" aria-label="Navegação dos passos">
-        <button type="button" className="btn btn-nav" disabled={index === -1} onClick={() => void goToStep(session, index - 1)}>
-          ← Anterior
-        </button>
-        {index < total - 1 ? (
-          <button type="button" className="btn btn-nav btn-primary" onClick={() => void goToStep(session, index + 1)}>
-            {index === -1 ? "Começar passos →" : "Seguinte →"}
+        <hr className="divider" />
+        <Progress index={index} total={total} />
+
+        {index === -1 ? <Checklist session={session} /> : <StepView session={session} index={index} />}
+
+        <nav className="cook-nav" aria-label="Navegação dos passos">
+          <button type="button" className="btn btn-nav btn-ghost" disabled={index === -1} onClick={() => void goToStep(session, index - 1)}>
+            <IconChevronLeft />
+            Anterior
           </button>
-        ) : (
-          <ConfirmButton
-            className="btn-nav"
-            label="Terminar receita"
-            confirmLabel="Sim, terminar"
-            description="Terminar esta receita? O progresso desta sessão fica no histórico."
-            onConfirm={async () => {
-              await finishSession(session.id);
-            }}
-          />
-        )}
-      </nav>
+          {index < total - 1 ? (
+            <button type="button" className="btn btn-nav btn-primary" onClick={() => void goToStep(session, index + 1)}>
+              {index === -1 ? "Começar passos" : "Próximo passo"}
+              <IconChevronRight />
+            </button>
+          ) : (
+            <ConfirmButton
+              className="btn-nav btn-primary"
+              label="Terminar receita"
+              confirmLabel="Sim, terminar"
+              description="Terminar esta receita? O progresso desta sessão fica no histórico."
+              onConfirm={async () => {
+                await finishSession(session.id);
+              }}
+            />
+          )}
+        </nav>
+      </div>
+
+      <p className={`wake wake-${wake}`} data-testid="wake-status">
+        {WAKE_LOCK_TEXT[wake]}
+      </p>
 
       <ConfirmButton
+        className="btn-ghost"
         label="Recomeçar do início"
         confirmLabel="Sim, recomeçar"
         description="Recomeçar apaga o progresso desta sessão (passo atual, ingredientes marcados e temporizadores)."

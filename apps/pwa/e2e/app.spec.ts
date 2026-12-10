@@ -36,13 +36,13 @@ test("guided cooking with large controls, persistence across reload and no auto-
   await page.goto("#/receita/creme-de-cenoura-exemplo");
   await page.getByRole("button", { name: "Começar a cozinhar" }).click();
   await page.getByRole("checkbox", { name: /cebola/ }).check();
-  await page.getByRole("button", { name: "Começar passos →" }).click();
+  await page.getByRole("button", { name: "Começar passos" }).click();
   await expect(page.getByText(/Passo 1 de 8/)).toBeVisible();
-  await page.getByRole("button", { name: "Seguinte →" }).click();
+  await page.getByRole("button", { name: "Próximo passo" }).click();
   await expect(page.getByText(/Passo 2 de 8/)).toBeVisible();
   await expect(page.getByTestId("wake-status")).toBeVisible();
 
-  for (const name of ["← Anterior", "Seguinte →"]) {
+  for (const name of ["Anterior", "Próximo passo"]) {
     const box = await page.getByRole("button", { name }).boundingBox();
     expect(box!.height).toBeGreaterThanOrEqual(48);
     expect(box!.width).toBeGreaterThanOrEqual(48);
@@ -53,8 +53,8 @@ test("guided cooking with large controls, persistence across reload and no auto-
 
   await page.reload();
   await expect(page.getByText(/Passo 2 de 8/)).toBeVisible();
-  await page.getByRole("button", { name: "← Anterior" }).click();
-  await page.getByRole("button", { name: "← Anterior" }).click();
+  await page.getByRole("button", { name: "Anterior" }).click();
+  await page.getByRole("button", { name: "Anterior" }).click();
   await expect(page.getByRole("checkbox", { name: /cebola/ })).toBeChecked();
 });
 
@@ -62,8 +62,8 @@ test("timer is deadline based and survives reload", async ({ page }) => {
   await openAndSync(page);
   await page.goto("#/receita/creme-de-cenoura-exemplo");
   await page.getByRole("button", { name: "Começar a cozinhar" }).click();
-  await page.getByRole("button", { name: "Começar passos →" }).click();
-  for (let i = 0; i < 3; i++) await page.getByRole("button", { name: "Seguinte →" }).click();
+  await page.getByRole("button", { name: "Começar passos" }).click();
+  for (let i = 0; i < 3; i++) await page.getByRole("button", { name: "Próximo passo" }).click();
   await expect(page.getByText(/Passo 4 de 8/)).toBeVisible();
   await page.getByRole("button", { name: "Iniciar temporizador" }).click();
   await expect(page.getByRole("button", { name: "Pausar" })).toBeVisible();
@@ -85,7 +85,7 @@ test("works offline after the first sync (app shell + IndexedDB)", async ({ page
   await expect(page.getByText("2 de 2 receitas")).toBeVisible();
   await page.getByRole("link", { name: "Creme de cenoura (receita de exemplo)" }).click();
   await page.getByRole("button", { name: "Começar a cozinhar" }).click();
-  await page.getByRole("button", { name: "Começar passos →" }).click();
+  await page.getByRole("button", { name: "Começar passos" }).click();
   await expect(page.getByText(/Passo 1 de 8/)).toBeVisible();
   await page.goto("#/");
   await page.getByRole("button", { name: "Atualizar receitas" }).click();
@@ -98,7 +98,7 @@ test("a catalog update during a session keeps the pinned revision", async ({ pag
   await openAndSync(page);
   await page.goto("#/receita/creme-de-cenoura-exemplo");
   await page.getByRole("button", { name: "Começar a cozinhar" }).click();
-  await page.getByRole("button", { name: "Começar passos →" }).click();
+  await page.getByRole("button", { name: "Começar passos" }).click();
   await expect(page.getByText("Descasca a cebola e o dente de alho e corta a cebola em quartos.")).toBeVisible();
   const sessionUrl = page.url();
 
