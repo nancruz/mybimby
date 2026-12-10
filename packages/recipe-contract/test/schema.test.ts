@@ -9,6 +9,15 @@ import { clone, edgeCases, exampleRecipes } from "./helpers.ts";
 const schemaPath = fileURLToPath(new URL("../schema/recipe.v1.schema.json", import.meta.url));
 const generatedPath = fileURLToPath(new URL("../src/generated/validate-recipe.js", import.meta.url));
 
+const photo = () => ({
+  file: "x.webp",
+  sha256: "a".repeat(64),
+  width: 1200,
+  height: 800,
+  alt: "Foto",
+  credit: { author: "Nuno", license: "own", url: null },
+});
+
 describe("JSON schema", () => {
   it("generated standalone validator is up to date", () => {
     const expected = generateValidatorSource(JSON.parse(readFileSync(schemaPath, "utf8")));
@@ -18,6 +27,12 @@ describe("JSON schema", () => {
   it("generated validator does not use eval or new Function (CSP)", () => {
     const code = readFileSync(generatedPath, "utf8");
     expect(code).not.toMatch(/new Function|\beval\(|require\(/);
+  });
+
+  it("accepts an optional cover photo", () => {
+    const r = base();
+    r.image = photo();
+    expect(schemaIssues(r)).toEqual([]);
   });
 
   it("accepts the example recipes, edge cases and typed fixture", () => {
@@ -38,6 +53,13 @@ describe("JSON schema", () => {
     ["fractional prep seconds", (r) => (r.prepTimeSeconds = 1.5)],
     ["missing source", (r) => delete r.source],
     ["missing source.retrievedAt", (r) => delete r.source.retrievedAt],
+    ["image with unsupported format", (r) => (r.image = { ...photo(), file: "x.png" })],
+    ["image with path in file name", (r) => (r.image = { ...photo(), file: "../x.webp" })],
+    ["image with unknown license", (r) => (r.image = { ...photo(), credit: { author: "A", license: "all-rights-reserved", url: null } })],
+    ["image wider than 1200 px", (r) => (r.image = { ...photo(), width: 1600 })],
+    ["image without alt text", (r) => (r.image = { ...photo(), alt: " " })],
+    ["image with http credit url", (r) => (r.image = { ...photo(), credit: { author: "A", license: "CC0-1.0", url: "http://x.org" } })],
+    ["image with extra field", (r) => (r.image = { ...photo(), html: "<b>" })],
     ["non-http source url", (r) => (r.source.url = "ftp://x")],
     ["no ingredients", (r) => (r.ingredients = [])],
     ["exact amount without unit", (r) => delete r.ingredients[0].amount.unit],

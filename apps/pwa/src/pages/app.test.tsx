@@ -43,6 +43,29 @@ describe("library", () => {
     expect(screen.queryByText(/código de acesso/)).toBeNull();
   });
 
+  it("shows the recipe photo lazily with credit, and falls back to the cover when it fails", async () => {
+    const withPhoto = soup();
+    withPhoto.image = {
+      file: "creme-de-cenoura-exemplo.webp",
+      sha256: "ab".repeat(32),
+      width: 1200,
+      height: 800,
+      alt: "Taça de creme de cenoura",
+      credit: { author: "Ana Silva", license: "CC-BY-4.0", url: "https://commons.wikimedia.org/wiki/File:Sopa.jpg" },
+    };
+    await db.catalogs.put({ version: "0123456789abcdef", sha256: "x".repeat(64), recipes: [withPhoto, bread()], storedAt: 1 });
+    window.location.hash = "#/receita/creme-de-cenoura-exemplo";
+    render(<App />);
+    const img = await screen.findByRole("img", { name: "Taça de creme de cenoura" });
+    expect(img.getAttribute("loading")).toBe("lazy");
+    expect(img.getAttribute("src")).toMatch(/catalog\/images\/creme-de-cenoura-exemplo\.webp\?v=abababababab$/);
+    expect(screen.getByTestId("photo-credit").textContent).toBe("Foto: Ana Silva · CC BY 4.0");
+    expect(screen.getByRole("link", { name: "Ana Silva" }).getAttribute("rel")).toBe("noopener noreferrer");
+    fireEvent.error(img);
+    await waitFor(() => expect(screen.queryByRole("img", { name: "Taça de creme de cenoura" })).toBeNull());
+    expect(screen.getByText("🥣")).toBeTruthy();
+  });
+
   it("renders recipe text as text, never HTML", async () => {
     const evil = soup();
     evil.steps[0]!.instruction = '<img src=x onerror="alert(1)">Passo';
@@ -62,13 +85,21 @@ describe("guided cooking", () => {
     await screen.findByRole("heading", { name: "Separa os ingredientes" });
     fireEvent.click(screen.getByRole("checkbox", { name: /cebola/ }));
     await waitFor(async () => expect((await db.sessions.toArray())[0]!.checkedIngredientIds).toEqual(["cebola"]));
-    fireEvent.click(screen.getByRole("button", { name: "Começar passos →" }));
+    fireEvent.click(screen.getByRole("button", { name: "Começar passos" }));
     await screen.findByText(/Passo 1 de 8/);
-    fireEvent.click(screen.getByRole("button", { name: "Seguinte →" }));
+    fireEvent.click(screen.getByRole("button", { name: "Próximo passo" }));
     await screen.findByText(/Passo 2 de 8/);
     expect(screen.getByText("Vel. 5")).toBeTruthy();
     expect(screen.getByText("Sem aquecimento")).toBeTruthy();
     expect(screen.getByText("Indicação original: 5 seg/vel 5")).toBeTruthy();
+    expect(screen.getByRole("progressbar", { name: "Progresso da receita" }).getAttribute("aria-valuenow")).toBe("2");
+    expect(screen.getByText("25%")).toBeTruthy();
+    expect(screen.getByText("Velocidade")).toBeTruthy();
+    // The ingredients pill toggles the full list without leaving the step.
+    const pill = screen.getByRole("button", { name: "Ingredientes" });
+    expect(pill.getAttribute("aria-expanded")).toBe("false");
+    fireEvent.click(pill);
+    expect(screen.getByRole("region", { name: "Ingredientes" })).toBeTruthy();
 
     // No automatic advance.
     await new Promise((r) => setTimeout(r, 300));
@@ -86,7 +117,7 @@ describe("guided cooking", () => {
     window.location.hash = "#/receita/creme-de-cenoura-exemplo";
     render(<App />);
     fireEvent.click(await screen.findByRole("button", { name: "Começar a cozinhar" }));
-    fireEvent.click(await screen.findByRole("button", { name: "Começar passos →" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Começar passos" }));
     await screen.findByText(/Passo 1 de 8/);
     const updated = soup();
     updated.revision = 2;

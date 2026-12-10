@@ -131,3 +131,46 @@ describe("canonical JSON", () => {
     expect(canonicalJson({ b: 1, a: { d: [2, 1], c: null } })).toBe('{"a":{"c":null,"d":[2,1]},"b":1}');
   });
 });
+
+describe("recipe photo rules", () => {
+  const withImage = (credit: Partial<NonNullable<Recipe["image"]>["credit"]> = {}, file?: string): Recipe => {
+    const r = clone(exampleRecipes().find((x) => x.id === "creme-de-cenoura-exemplo")!);
+    r.image = {
+      file: file ?? `${r.id}.webp`,
+      sha256: "a".repeat(64),
+      width: 1200,
+      height: 800,
+      alt: "Taça de sopa",
+      credit: { author: "Nuno", license: "own", url: null, ...credit },
+    };
+    return r;
+  };
+  const errorPaths = (r: Recipe) => errors(r).map((i) => i.path);
+
+  it("accepts the owner's own photo and openly licensed photos with a link", () => {
+    expect(errors(withImage())).toEqual([]);
+    expect(errors(withImage({ license: "CC-BY-4.0", author: "Ana", url: "https://commons.wikimedia.org/wiki/File:Soup.jpg" }))).toEqual([]);
+    expect(errors(withImage({}, "creme-de-cenoura-exemplo-2.jpg"))).toEqual([]);
+  });
+
+  it("requires a file name based on the recipe id", () => {
+    expect(errorPaths(withImage({}, "outra-sopa.webp"))).toEqual(["image.file"]);
+  });
+
+  it("requires an attribution link for licenses that need one", () => {
+    expect(errorPaths(withImage({ license: "Unsplash", author: "Ana" }))).toEqual(["image.credit.url"]);
+  });
+
+  it("rejects photos taken from the recipe source site", () => {
+    const r = withImage({ license: "CC-BY-4.0", author: "Ana" });
+    r.image!.credit.url = new URL("/foto.jpg", r.source.url).href;
+    expect(errors(r).map((i) => i.message).join()).toMatch(/comes from the recipe source site/);
+  });
+
+  it("warns about portrait or very wide covers", () => {
+    const r = withImage();
+    r.image!.width = 600;
+    r.image!.height = 900;
+    expect(warnings(r).map((w) => w.path)).toContain("image");
+  });
+});

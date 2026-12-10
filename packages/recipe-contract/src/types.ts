@@ -70,6 +70,22 @@ export interface RecipeSource {
   retrievedAt: string;
 }
 
+export type ImageLicense = "own" | "CC0-1.0" | "CC-BY-4.0" | "CC-BY-SA-4.0" | "Unsplash" | "Pexels";
+
+/**
+ * Optional cover photo. Only the owner's own photos or openly licensed ones; never copied from the
+ * recipe source. The file is recipes/images/<file>; sha256 pins its content (a new photo changes the
+ * recipe JSON, so the revision check applies).
+ */
+export interface RecipeImage {
+  file: string;
+  sha256: string;
+  width: number;
+  height: number;
+  alt: string;
+  credit: { author: string; license: ImageLicense; url: string | null };
+}
+
 export interface Recipe {
   schemaVersion: typeof SCHEMA_VERSION;
   id: string;
@@ -83,6 +99,7 @@ export interface Recipe {
   prepTimeSeconds: number | null;
   totalTimeSeconds: number | null;
   source: RecipeSource;
+  image?: RecipeImage;
   ingredients: Ingredient[];
   accessories: string[];
   steps: Step[];

@@ -7,6 +7,8 @@ import { href } from "../lib/router.ts";
 import { useOnline } from "../lib/useOnline.ts";
 import { FavoriteButton } from "../components/FavoriteButton.tsx";
 import { SyncStatus } from "../components/SyncStatus.tsx";
+import { RecipeHero } from "../components/RecipeHero.tsx";
+import { IconChevronRight, IconClock } from "../components/Icons.tsx";
 
 export function Library() {
   const catalog = useLiveQuery(() => getActiveCatalog(), [], null);
@@ -25,7 +27,10 @@ export function Library() {
 
   return (
     <div className="stack">
-      <h1>Receitas</h1>
+      <header className="page-head">
+        <p className="eyebrow">A tua cozinha</p>
+        <h1>Receitas</h1>
+      </header>
 
       {active.length > 0 && (
         <section aria-labelledby="em-curso" className="card card-accent">
@@ -33,8 +38,9 @@ export function Library() {
           <ul className="plain">
             {active.map((s) => (
               <li key={s.id}>
-                <a className="btn btn-primary btn-block" href={href.cook(s.id)}>
-                  {s.recipe.title}
+                <a className="btn btn-primary btn-block btn-split" href={href.cook(s.id)}>
+                  <span>{s.recipe.title}</span>
+                  <IconChevronRight />
                 </a>
               </li>
             ))}
@@ -82,12 +88,17 @@ export function Library() {
           <ul className="plain recipe-list">
             {shown.map((r) => (
               <li key={r.id} className="card recipe-item">
-                <div>
+                <RecipeHero id={r.id} category={r.category} image={r.image} size="sm" />
+                <div className="recipe-text">
                   <a className="recipe-link" href={href.recipe(r.id)}>
                     {r.title}
                   </a>
-                  <p className="muted">
-                    {r.category} · {formatTotalTime(r.totalTimeSeconds)}
+                  <p className="muted small meta-inline">
+                    <span>{r.category}</span>
+                    <span>
+                      <IconClock />
+                      {formatTotalTime(r.totalTimeSeconds)}
+                    </span>
                   </p>
                 </div>
                 <FavoriteButton recipeId={r.id} title={r.title} />
