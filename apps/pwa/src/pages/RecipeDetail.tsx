@@ -3,6 +3,7 @@ import { getActiveCatalog } from "../lib/db.ts";
 import { formatAmount, formatTotalTime } from "../lib/format.ts";
 import { href, navigate } from "../lib/router.ts";
 import { activeSessionFor, startOrResume } from "../lib/sessions.ts";
+import { licenseLabel } from "../lib/images.ts";
 import { FavoriteButton } from "../components/FavoriteButton.tsx";
 import { RecipeHero } from "../components/RecipeHero.tsx";
 import { IconChevronLeft, IconChevronRight, IconClock, IconPeople } from "../components/Icons.tsx";
@@ -31,7 +32,7 @@ export function RecipeDetail({ id }: { id: string }) {
         Receitas
       </a>
       <div className="panel stack">
-        <RecipeHero id={recipe.id} category={recipe.category} />
+        <RecipeHero id={recipe.id} category={recipe.category} image={recipe.image} />
         <header className="stack-sm">
           <p className="eyebrow">{recipe.category}</p>
           <h1>{recipe.title}</h1>
@@ -145,6 +146,19 @@ export function RecipeDetail({ id }: { id: string }) {
         <p className="muted">
           Consultada em {recipe.source.retrievedAt} · revisão {recipe.revision}
         </p>
+        {recipe.image && (
+          <p className="muted" data-testid="photo-credit">
+            Foto:{" "}
+            {recipe.image.credit.url ? (
+              <a href={recipe.image.credit.url} target="_blank" rel="noopener noreferrer">
+                {recipe.image.credit.author}
+              </a>
+            ) : (
+              recipe.image.credit.author
+            )}{" "}
+            · {licenseLabel(recipe.image)}
+          </p>
+        )}
       </section>
     </article>
   );

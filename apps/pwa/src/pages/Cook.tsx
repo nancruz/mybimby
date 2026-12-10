@@ -213,7 +213,7 @@ export function Cook({ sessionId }: { sessionId: string }) {
   if (!isActive) {
     return (
       <div className="stack panel">
-        <RecipeHero id={session.recipeId} category={session.recipe.category} />
+        <RecipeHero id={session.recipeId} category={session.recipe.category} image={session.recipe.image} />
         <h1>{session.recipe.title}</h1>
         <p role="status" className="lead">
           {session.status === "finished" ? "Receita terminada. Bom apetite!" : "Esta sessão foi encerrada."}
@@ -242,7 +242,7 @@ export function Cook({ sessionId }: { sessionId: string }) {
       </a>
 
       <div className="panel stack">
-        <RecipeHero id={r.id} category={r.category} />
+        <RecipeHero id={r.id} category={r.category} image={r.image} />
         <header className="stack-sm">
           <h1>{r.title}</h1>
           <div className="meta-row">

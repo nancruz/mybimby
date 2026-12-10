@@ -88,7 +88,7 @@ export function Library() {
           <ul className="plain recipe-list">
             {shown.map((r) => (
               <li key={r.id} className="card recipe-item">
-                <RecipeHero id={r.id} category={r.category} size="sm" />
+                <RecipeHero id={r.id} category={r.category} image={r.image} size="sm" />
                 <div className="recipe-text">
                   <a className="recipe-link" href={href.recipe(r.id)}>
                     {r.title}

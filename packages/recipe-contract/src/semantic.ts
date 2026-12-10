@@ -103,6 +103,38 @@ function checkTm6Operation(op: MachineOperation, path: string, issues: Issue[]):
 }
 
 /** Semantic checks for a single schema-valid recipe. */
+/** Licenses that require attribution with a link to the original. */
+const NEEDS_URL = new Set(["CC-BY-4.0", "CC-BY-SA-4.0", "Unsplash", "Pexels"]);
+
+function hostOf(url: string): string | null {
+  try {
+    return new URL(url).hostname.replace(/^www\./, "");
+  } catch {
+    return null;
+  }
+}
+
+function checkImage(recipe: Recipe, issues: Issue[]): void {
+  const img = recipe.image!;
+  const stem = img.file.replace(/\.(webp|jpg)$/, "");
+  if (stem !== recipe.id && !stem.startsWith(`${recipe.id}-`)) {
+    issues.push(err("image.file", `Image file name must start with the recipe id ("${recipe.id}.webp" or "${recipe.id}-<n>.webp").`));
+  }
+  const { license, url } = img.credit;
+  if (NEEDS_URL.has(license) && url === null) {
+    issues.push(err("image.credit.url", `License ${license} needs a link to the original photo for attribution.`));
+  }
+  const photoHost = url ? hostOf(url) : null;
+  const sourceHost = hostOf(recipe.source.url);
+  if (photoHost && sourceHost && photoHost === sourceHost) {
+    issues.push(err("image.credit.url", "The photo comes from the recipe source site. Use your own photo or an openly licensed one instead."));
+  }
+  const ratio = img.width / img.height;
+  if (ratio < 1 || ratio > 2.5) {
+    issues.push(warn("image", `Aspect ratio ${ratio.toFixed(2)} is unusual for a cover; landscape between 4:3 and 2:1 works best.`));
+  }
+}
+
 export function validateRecipeSemantics(recipe: Recipe, today: Date = new Date()): Issue[] {
   const issues: Issue[] = [];
 
@@ -118,6 +150,8 @@ export function validateRecipeSemantics(recipe: Recipe, today: Date = new Date()
   } else if (new Date(`${recipe.source.retrievedAt}T00:00:00Z`).getTime() > today.getTime() + 86_400_000) {
     issues.push(err("source.retrievedAt", "retrievedAt is in the future."));
   }
+
+  if (recipe.image) checkImage(recipe, issues);
 
   if (
     recipe.prepTimeSeconds !== null &&

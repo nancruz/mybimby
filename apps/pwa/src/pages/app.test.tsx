@@ -43,6 +43,29 @@ describe("library", () => {
     expect(screen.queryByText(/código de acesso/)).toBeNull();
   });
 
+  it("shows the recipe photo lazily with credit, and falls back to the cover when it fails", async () => {
+    const withPhoto = soup();
+    withPhoto.image = {
+      file: "creme-de-cenoura-exemplo.webp",
+      sha256: "ab".repeat(32),
+      width: 1200,
+      height: 800,
+      alt: "Taça de creme de cenoura",
+      credit: { author: "Ana Silva", license: "CC-BY-4.0", url: "https://commons.wikimedia.org/wiki/File:Sopa.jpg" },
+    };
+    await db.catalogs.put({ version: "0123456789abcdef", sha256: "x".repeat(64), recipes: [withPhoto, bread()], storedAt: 1 });
+    window.location.hash = "#/receita/creme-de-cenoura-exemplo";
+    render(<App />);
+    const img = await screen.findByRole("img", { name: "Taça de creme de cenoura" });
+    expect(img.getAttribute("loading")).toBe("lazy");
+    expect(img.getAttribute("src")).toMatch(/catalog\/images\/creme-de-cenoura-exemplo\.webp\?v=abababababab$/);
+    expect(screen.getByTestId("photo-credit").textContent).toBe("Foto: Ana Silva · CC BY 4.0");
+    expect(screen.getByRole("link", { name: "Ana Silva" }).getAttribute("rel")).toBe("noopener noreferrer");
+    fireEvent.error(img);
+    await waitFor(() => expect(screen.queryByRole("img", { name: "Taça de creme de cenoura" })).toBeNull());
+    expect(screen.getByText("🥣")).toBeTruthy();
+  });
+
   it("renders recipe text as text, never HTML", async () => {
     const evil = soup();
     evil.steps[0]!.instruction = '<img src=x onerror="alert(1)">Passo';

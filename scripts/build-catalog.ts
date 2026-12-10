@@ -1,10 +1,11 @@
 /**
  * Builds the deterministic catalog:
  *   <out>/releases/<catalogVersion>/catalog.json  (immutable)
+ *   <out>/images/<file>                             (cover photos used by the recipes)
  *   <out>/manifest.json                             (pointer, written last)
  * Fails on any validation error.
  */
-import { mkdirSync, writeFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { argValue } from "./lib/args.ts";
@@ -25,5 +26,10 @@ const built = buildCatalog(recipes);
 const releaseDir = join(out, "releases", built.manifest.catalogVersion);
 mkdirSync(releaseDir, { recursive: true });
 writeFileSync(join(releaseDir, "catalog.json"), built.catalogJson);
+for (const r of recipes) {
+  if (!r.image) continue;
+  mkdirSync(join(out, "images"), { recursive: true });
+  copyFileSync(join(dir, "images", r.image.file), join(out, "images", r.image.file));
+}
 writeFileSync(join(out, "manifest.json"), built.manifestJson);
 console.log(JSON.stringify(built.manifest));

@@ -68,7 +68,19 @@ export default defineConfig(() => {
           // in IndexedDB, so a new deploy's recipes arrive without waiting for a service-worker update.
           globPatterns: ["**/*.{js,css,html,png,webmanifest}"],
           navigateFallback: "index.html",
-          runtimeCaching: [],
+          // Recipe photos are loaded lazily and kept for offline use once seen. URLs carry the photo's
+          // hash, so a changed photo is a new cache entry and old ones age out.
+          runtimeCaching: [
+            {
+              urlPattern: ({ url }) => url.pathname.includes("/catalog/images/"),
+              handler: "CacheFirst",
+              options: {
+                cacheName: "recipe-photos",
+                expiration: { maxEntries: 300, maxAgeSeconds: 60 * 60 * 24 * 365 },
+                cacheableResponse: { statuses: [200] },
+              },
+            },
+          ],
           cleanupOutdatedCaches: true,
         },
       }),

@@ -10,6 +10,7 @@ import {
   validateCollection,
   validateRecipe,
 } from "@mybimby/recipe-contract";
+import { checkRecipeImage, unusedImages } from "./images.ts";
 
 export interface LoadedRecipe {
   file: string;
@@ -17,7 +18,7 @@ export interface LoadedRecipe {
   issues: Issue[];
 }
 
-/** Reads and validates every recipes/*.json file (schema, semantics, filename = id). */
+/** Reads and validates every recipes/*.json file (schema, semantics, filename = id, cover photo). */
 export function loadRecipes(dir: string, today?: Date): LoadedRecipe[] {
   const files = readdirSync(dir)
     .filter((f) => f.endsWith(".json"))
@@ -35,6 +36,7 @@ export function loadRecipes(dir: string, today?: Date): LoadedRecipe[] {
     if (result.recipe && result.recipe.id !== basename(name, ".json")) {
       issues.push({ level: "error", path: "id", message: `File name must be "${result.recipe.id}.json".` });
     }
+    if (result.recipe) issues.push(...checkRecipeImage(result.recipe, join(dir, "images")));
     const ok = !issues.some((i) => i.level === "error");
     return ok ? { file, recipe: result.recipe, issues } : { file, issues };
   });
@@ -49,7 +51,7 @@ export interface ValidationReport {
 export function validateDirectory(dir: string, today?: Date): ValidationReport {
   const loaded = loadRecipes(dir, today);
   const recipes = loaded.flatMap((l) => (l.recipe ? [l.recipe] : []));
-  const collectionIssues = validateCollection(recipes);
+  const collectionIssues = [...validateCollection(recipes), ...unusedImages(join(dir, "images"), recipes)];
   const ok =
     loaded.every((l) => !l.issues.some((i) => i.level === "error")) &&
     !collectionIssues.some((i) => i.level === "error");

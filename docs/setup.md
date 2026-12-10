@@ -60,9 +60,9 @@ Revert the merge commit on `main` (GitHub's *Revert* button on the PR, then merg
 
 Open the site URL in Safari → Share → *Adicionar ao ecrã principal*. Open it from the home screen; the recipes download by themselves. See the physical acceptance checklist in `TASKS.md`.
 
-## 7. Photos (future)
+## 7. Photos
 
-Schema v1 has no images. When photos are added: only rights-cleared images, committed next to the recipe, resized and compressed at build time (WebP, max ~1200 px, ~150 KB), referenced by relative path, shown with `loading="lazy"` and not precached by the service worker.
+Optional cover photos: your own or openly licensed only. See `docs/photos.md` for limits, compression and the JSON fields.
 
 ## Known limitations
 

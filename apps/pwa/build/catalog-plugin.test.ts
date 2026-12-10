@@ -1,5 +1,6 @@
 // @vitest-environment node
-import { copyFileSync, mkdtempSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -33,5 +34,29 @@ describe("catalog plugin", () => {
     const manifest = JSON.parse(emitted.find((f) => f.fileName === "catalog/manifest.json")!.source);
     const release = emitted.find((f) => f.fileName === `catalog/${manifest.catalogUrl}`)!;
     expect(JSON.parse(release.source).recipes).toHaveLength(manifest.recipeCount);
+  });
+
+  it("publishes recipe photos under catalog/images/", () => {
+    const dir = mkdtempSync(join(tmpdir(), "mybimby-photo-"));
+    mkdirSync(join(dir, "images"));
+    const photo = readFileSync(join(root, "scripts/test/fixtures/images/lossy.webp"));
+    writeFileSync(join(dir, "images", "pao-simples-exemplo.webp"), photo);
+    const recipe = JSON.parse(readFileSync(join(recipes, "pao-simples-exemplo.json"), "utf8"));
+    recipe.image = {
+      file: "pao-simples-exemplo.webp",
+      sha256: createHash("sha256").update(photo).digest("hex"),
+      width: 640,
+      height: 400,
+      alt: "Pão",
+      credit: { author: "Nuno", license: "own", url: null },
+    };
+    writeFileSync(join(dir, "pao-simples-exemplo.json"), JSON.stringify(recipe));
+    const plugin = catalogPlugin(root, dir);
+    const emitted: { fileName: string; source: unknown }[] = [];
+    const ctx = { addWatchFile: () => {}, emitFile: (f: { fileName: string; source: unknown }) => emitted.push(f) };
+    (plugin.buildStart as (this: unknown) => void).call(ctx);
+    (plugin.generateBundle as (this: unknown) => void).call(ctx);
+    const img = emitted.find((f) => f.fileName === "catalog/images/pao-simples-exemplo.webp");
+    expect(Buffer.compare(img!.source as Buffer, photo)).toBe(0);
   });
 });
