@@ -15,7 +15,7 @@ Replace the convenience of Cookidoo guided cooking, not the TM6 firmware. A user
 | ID | Requirement / acceptance |
 |---|---|
 | FR01 | Agent receives URL, retrieves accessible source, records attribution and transforms into JSON. If blocked, ask for permitted source text; never bypass paywalls or invent missing information. |
-| FR02 | Agent creates branch and PR, showing source, changes, uncertainties and validation results. No direct main writes or auto-merge. Unresolved material ambiguity blocks publication. |
+| FR02 | Agent creates branch and draft PR, showing source, changes, uncertainties and validation results or explicit pending CI status. Local validation is optional when unavailable; GitHub Actions must pass before owner review and merge. No direct main writes or auto-merge. Unresolved material ambiguity blocks publication. |
 | FR03 | CI validates all recipes and schema, verifies semantic constraints, builds deterministic catalog; publish only reviewed main commits with passing checks. |
 | FR04 | First run downloads the catalog published with the app automatically. No registration, account or pairing UI. Show connection errors clearly. |
 | FR05 | Library supports search (title/tags/ingredients, accent-insensitive), category filter, local favorites and recipe details including source link, servings, time, ingredients and accessories. |
