@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import type { Recipe } from "@mybimby/recipe-contract";
+import type { LocalImage, Recipe } from "@mybimby/recipe-contract";
 import { validateDirectory } from "../lib/catalog.ts";
 import { MAX_IMAGE_BYTES, checkRecipeImage, readImageInfo } from "../lib/images.ts";
 
@@ -22,7 +22,7 @@ function setup(photo = "lossy.webp", name = "creme-de-cenoura-exemplo.webp") {
   copyFileSync(join(fixtures, photo), join(dir, "images", name));
   const recipe = JSON.parse(readFileSync(join(root, "recipes/creme-de-cenoura-exemplo.json"), "utf8")) as Recipe;
   const info = readImageInfo(read(photo))!;
-  recipe.image = {
+  const image: LocalImage = {
     file: name,
     sha256: sha(read(photo)),
     width: info.width,
@@ -30,9 +30,10 @@ function setup(photo = "lossy.webp", name = "creme-de-cenoura-exemplo.webp") {
     alt: "Taça de creme de cenoura",
     credit: { author: "Nuno", license: "own", url: null },
   };
+  recipe.image = image;
   const save = () => writeFileSync(join(dir, `${recipe.id}.json`), JSON.stringify(recipe));
   save();
-  return { dir, recipe, save };
+  return { dir, recipe: recipe as Recipe & { image: LocalImage }, save };
 }
 
 describe("image headers", () => {
@@ -76,6 +77,19 @@ describe("recipe photos", () => {
     writeFileSync(join(dir, "images", recipe.image!.file), big);
     const issues = checkRecipeImage({ ...recipe, image: { ...recipe.image!, sha256: sha(big) } }, join(dir, "images"));
     expect(issues.map((i) => i.message).join()).toMatch(/limit is 200 KB/);
+  });
+
+  it("does not look for linked photos on disk or publish them", () => {
+    const { dir, recipe, save } = setup();
+    (recipe as Recipe).image = { url: "https://example.org/sopa.jpg", alt: "Sopa" };
+    save();
+    const report = validateDirectory(dir);
+    expect(report.ok).toBe(true);
+    // The stored file is now unused.
+    expect(report.collectionIssues.map((i) => i.path)).toEqual(["images/creme-de-cenoura-exemplo.webp"]);
+    const out = mkdtempSync(join(tmpdir(), "mybimby-out-"));
+    execFileSync(process.execPath, [join(root, "scripts/build-catalog.ts"), "--dir", dir, "--out", out]);
+    expect(existsSync(join(out, "images"))).toBe(false);
   });
 
   it("warns about photos no recipe uses", () => {

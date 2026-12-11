@@ -62,7 +62,7 @@ Open the site URL in Safari → Share → *Adicionar ao ecrã principal*. Open i
 
 ## 7. Photos
 
-Optional cover photos: your own or openly licensed only. See `docs/photos.md` for limits, compression and the JSON fields.
+Optional cover photos: linked from the recipe source, or your own / openly licensed photos stored in the repository. See `docs/photos.md`.
 
 ## Known limitations
 

@@ -66,6 +66,21 @@ describe("library", () => {
     expect(screen.getByText("🥣")).toBeTruthy();
   });
 
+  it("shows a photo linked from the recipe source without sending a referrer", async () => {
+    const linked = soup();
+    linked.image = { url: "https://example.org/fotos/sopa.jpg", alt: "Sopa na taça" };
+    await db.catalogs.put({ version: "0123456789abcdef", sha256: "x".repeat(64), recipes: [linked, bread()], storedAt: 1 });
+    window.location.hash = "#/receita/creme-de-cenoura-exemplo";
+    render(<App />);
+    const img = await screen.findByRole("img", { name: "Sopa na taça" });
+    expect(img.getAttribute("src")).toBe("https://example.org/fotos/sopa.jpg");
+    expect(img.getAttribute("referrerpolicy")).toBe("no-referrer");
+    expect(img.getAttribute("loading")).toBe("lazy");
+    expect(screen.getByTestId("photo-credit").textContent).toBe("Foto: da fonte original");
+    fireEvent.error(img);
+    await waitFor(() => expect(screen.queryByRole("img", { name: "Sopa na taça" })).toBeNull());
+  });
+
   it("renders recipe text as text, never HTML", async () => {
     const evil = soup();
     evil.steps[0]!.instruction = '<img src=x onerror="alert(1)">Passo';

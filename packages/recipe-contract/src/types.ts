@@ -73,11 +73,11 @@ export interface RecipeSource {
 export type ImageLicense = "own" | "CC0-1.0" | "CC-BY-4.0" | "CC-BY-SA-4.0" | "Unsplash" | "Pexels";
 
 /**
- * Optional cover photo. Only the owner's own photos or openly licensed ones; never copied from the
- * recipe source. The file is recipes/images/<file>; sha256 pins its content (a new photo changes the
- * recipe JSON, so the revision check applies).
+ * Cover photo stored in the repository. Only the owner's own photos or openly licensed ones; never
+ * copied from the recipe source. The file is recipes/images/<file>; sha256 pins its content (a new
+ * photo changes the recipe JSON, so the revision check applies).
  */
-export interface RecipeImage {
+export interface LocalImage {
   file: string;
   sha256: string;
   width: number;
@@ -85,6 +85,21 @@ export interface RecipeImage {
   alt: string;
   credit: { author: string; license: ImageLicense; url: string | null };
 }
+
+/**
+ * Cover photo linked from its original address (usually the recipe source's photo). Not stored or
+ * copied; the app loads it from there and falls back to a generated cover if it is unavailable.
+ */
+export interface LinkedImage {
+  url: string;
+  alt: string;
+  width?: number;
+  height?: number;
+}
+
+export type RecipeImage = LocalImage | LinkedImage;
+
+export const isLinkedImage = (img: RecipeImage): img is LinkedImage => "url" in img;
 
 export interface Recipe {
   schemaVersion: typeof SCHEMA_VERSION;

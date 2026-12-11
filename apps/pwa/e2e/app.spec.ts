@@ -148,6 +148,8 @@ test("security and privacy: CSP present, not indexed, no CSP violations", async 
   const csp = await page.locator('meta[http-equiv="Content-Security-Policy"]').getAttribute("content");
   expect(csp).toContain("script-src 'self'");
   expect(csp).toContain("connect-src 'self';");
+  // Linked recipe photos may come from other https sites; nothing else is loaded cross-origin.
+  expect(csp).toContain("img-src 'self' data: https:;");
   expect(await page.locator('meta[name="robots"]').getAttribute("content")).toContain("noindex");
   expect(await (await request.get("robots.txt")).text()).toContain("Disallow: /");
   expect(violations).toEqual([]);

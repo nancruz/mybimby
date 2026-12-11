@@ -9,6 +9,7 @@ import { copyFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { argValue } from "./lib/args.ts";
+import { localImages } from "./lib/images.ts";
 import { buildCatalog, formatReport, validateDirectory } from "./lib/catalog.ts";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
@@ -26,10 +27,9 @@ const built = buildCatalog(recipes);
 const releaseDir = join(out, "releases", built.manifest.catalogVersion);
 mkdirSync(releaseDir, { recursive: true });
 writeFileSync(join(releaseDir, "catalog.json"), built.catalogJson);
-for (const r of recipes) {
-  if (!r.image) continue;
+for (const img of localImages(recipes)) {
   mkdirSync(join(out, "images"), { recursive: true });
-  copyFileSync(join(dir, "images", r.image.file), join(out, "images", r.image.file));
+  copyFileSync(join(dir, "images", img.file), join(out, "images", img.file));
 }
 writeFileSync(join(out, "manifest.json"), built.manifestJson);
 console.log(JSON.stringify(built.manifest));

@@ -69,6 +69,21 @@
       "pattern": "\\S"
     },
     "image": {
+      "oneOf": [{ "$ref": "#/$defs/localImage" }, { "$ref": "#/$defs/linkedImage" }]
+    },
+    "linkedImage": {
+      "description": "Optional cover photo linked from its original web address (usually the recipe source's own photo). Not stored in the repository; the app loads it from that address.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["url", "alt"],
+      "properties": {
+        "url": { "type": "string", "pattern": "^https://[^\\s]+$", "maxLength": 2000 },
+        "alt": { "$ref": "#/$defs/shortText" },
+        "width": { "type": "integer", "minimum": 1 },
+        "height": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "localImage": {
       "description": "Optional cover photo: the owner's own photo or an openly licensed one, never copied from the recipe source. The file lives in recipes/images/.",
       "type": "object",
       "additionalProperties": false,
