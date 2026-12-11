@@ -1,0 +1,170 @@
+{
+  "schemaVersion": 1,
+  "id": "frango-a-gomes-de-sa",
+  "revision": 1,
+  "title": "Frango à Gomes de Sá",
+  "locale": "pt-PT",
+  "category": "Pratos principais",
+  "tags": ["carne", "frango", "forno"],
+  "compatibleModels": ["TM5", "TM6", "TM7"],
+  "servings": 6,
+  "prepTimeSeconds": 600,
+  "totalTimeSeconds": 4800,
+  "source": {
+    "url": "https://cookidoo.pt/recipes/recipe/pt-PT/r107284",
+    "author": null,
+    "title": "Frango à Gomes de Sá",
+    "retrievedAt": "2026-12-11"
+  },
+  "image": {
+    "url": "https://assets.tmecosys.com/image/upload/t_web_rdp_recipe_584x480/img/recipe/ras/Assets/93E1AD73-8C7C-4DC4-86BD-EB13FEB23867/Derivates/7ddda4930ffa3cd980b54e19dd04016ddfcd7704.jpg",
+    "alt": "Frango à Gomes de Sá com batata, ovo cozido, salsa e azeitonas"
+  },
+  "ingredients": [
+    { "id": "frango", "name": "peito de frango", "amount": { "kind": "exact", "value": 500, "unit": "g" }, "note": "cortado em pedaços" },
+    { "id": "sal", "name": "sal", "amount": { "kind": "exact", "value": 3, "unit": "colheres de chá" } },
+    { "id": "pimenta", "name": "pimenta", "amount": { "kind": "text", "text": "q.b." } },
+    { "id": "mostarda", "name": "mostarda", "amount": { "kind": "exact", "value": 1, "unit": "colher de chá" } },
+    { "id": "limao", "name": "limão", "amount": { "kind": "exact", "value": 1, "unit": "unidade" }, "note": "raspa e sumo" },
+    { "id": "ovos", "name": "ovos", "amount": { "kind": "exact", "value": 4, "unit": "unidades" } },
+    { "id": "agua", "name": "água", "amount": { "kind": "exact", "value": 800, "unit": "g" } },
+    { "id": "batata", "name": "batata de casca vermelha (para fritar)", "amount": { "kind": "exact", "value": 700, "unit": "g" }, "note": "cortada em rodelas" },
+    { "id": "azeite", "name": "azeite", "amount": { "kind": "exact", "value": 180, "unit": "g" } },
+    { "id": "cebola", "name": "cebola", "amount": { "kind": "exact", "value": 600, "unit": "g" }, "note": "cortada em pedaços" },
+    { "id": "alho", "name": "alho", "amount": { "kind": "exact", "value": 2, "unit": "dentes" } },
+    { "id": "louro", "name": "louro", "amount": { "kind": "exact", "value": 1, "unit": "folha" } },
+    { "id": "salsa", "name": "salsa picada", "amount": { "kind": "text", "text": "q.b." }, "note": "para polvilhar" },
+    { "id": "azeitonas", "name": "azeitonas pretas sem caroço", "amount": { "kind": "text", "text": "q.b." }, "note": "para servir" }
+  ],
+  "accessories": ["cesto", "Varoma", "espátula", "tabuleiro de forno"],
+  "steps": [
+    {
+      "id": "temperar-frango",
+      "kind": "manual",
+      "instruction": "Tempera 500 g de peito de frango em pedaços com 1 colher de chá de sal, pimenta q.b., 1 colher de chá de mostarda e a raspa e o sumo de 1 limão.",
+      "ingredientUses": [
+        { "ingredientId": "frango", "amount": { "kind": "exact", "value": 500, "unit": "g" } },
+        { "ingredientId": "sal", "amount": { "kind": "exact", "value": 1, "unit": "colheres de chá" } },
+        { "ingredientId": "pimenta" },
+        { "ingredientId": "mostarda", "amount": { "kind": "exact", "value": 1, "unit": "colher de chá" } },
+        { "ingredientId": "limao", "amount": { "kind": "exact", "value": 1, "unit": "unidade" } }
+      ],
+      "accessories": [],
+      "warnings": [],
+      "operation": null
+    },
+    {
+      "id": "cozer-batata-ovos-frango",
+      "kind": "machine",
+      "instruction": "Põe no copo 800 g de água, 1 colher de chá de sal e pimenta q.b. Encaixa o cesto com 700 g de batata. Coloca o Varoma com 4 ovos e o frango temperado, tapa e coze 30 min/Varoma/vel 2.",
+      "ingredientUses": [
+        { "ingredientId": "agua", "amount": { "kind": "exact", "value": 800, "unit": "g" } },
+        { "ingredientId": "sal", "amount": { "kind": "exact", "value": 1, "unit": "colheres de chá" } },
+        { "ingredientId": "pimenta" },
+        { "ingredientId": "batata", "amount": { "kind": "exact", "value": 700, "unit": "g" } },
+        { "ingredientId": "ovos", "amount": { "kind": "exact", "value": 4, "unit": "unidades" } },
+        { "ingredientId": "frango" }
+      ],
+      "accessories": ["cesto", "Varoma"],
+      "warnings": [],
+      "operation": {
+        "mode": "standard",
+        "durationSeconds": 1800,
+        "temperature": { "kind": "varoma" },
+        "speed": { "kind": "numeric", "value": 2 },
+        "reverse": false,
+        "sourceSettingText": "30 Min/Varoma/Vel.2"
+      }
+    },
+    {
+      "id": "escorrer",
+      "kind": "manual",
+      "instruction": "Retira o Varoma. Descasca os ovos, corta-os em quartos e reserva. Retira o cesto com a ajuda da espátula, deixa escorrer as batatas e deita fora a água do copo.",
+      "ingredientUses": [],
+      "accessories": ["espátula"],
+      "warnings": [],
+      "operation": null
+    },
+    {
+      "id": "desfiar-frango",
+      "kind": "machine",
+      "instruction": "Coloca o frango cozido no copo e desfia 3 seg/inversa/vel 4. Retira e reserva.",
+      "ingredientUses": [{ "ingredientId": "frango" }],
+      "accessories": [],
+      "warnings": [],
+      "operation": {
+        "mode": "standard",
+        "durationSeconds": 3,
+        "temperature": { "kind": "none" },
+        "speed": { "kind": "numeric", "value": 4 },
+        "reverse": true,
+        "sourceSettingText": "3 Seg/Inversa/Vel.4"
+      }
+    },
+    {
+      "id": "picar-cebolada",
+      "kind": "machine",
+      "instruction": "Põe no copo 180 g de azeite, 600 g de cebola, 2 dentes de alho, 1 colher de chá de sal e 1 pitada de pimenta. Pica 8 seg/vel 4.",
+      "ingredientUses": [
+        { "ingredientId": "azeite", "amount": { "kind": "exact", "value": 180, "unit": "g" } },
+        { "ingredientId": "cebola", "amount": { "kind": "exact", "value": 600, "unit": "g" } },
+        { "ingredientId": "alho", "amount": { "kind": "exact", "value": 2, "unit": "dentes" } },
+        { "ingredientId": "sal", "amount": { "kind": "exact", "value": 1, "unit": "colheres de chá" } },
+        { "ingredientId": "pimenta", "amount": { "kind": "exact", "value": 1, "unit": "pitada" } }
+      ],
+      "accessories": [],
+      "warnings": [],
+      "operation": {
+        "mode": "standard",
+        "durationSeconds": 8,
+        "temperature": { "kind": "none" },
+        "speed": { "kind": "numeric", "value": 4 },
+        "reverse": false,
+        "sourceSettingText": "8 Seg/Vel.4"
+      }
+    },
+    {
+      "id": "cozinhar-cebolada",
+      "kind": "machine",
+      "instruction": "Junta 1 folha de louro e cozinha 20 min/100 °C/inversa/vel colher.",
+      "ingredientUses": [{ "ingredientId": "louro", "amount": { "kind": "exact", "value": 1, "unit": "folha" } }],
+      "accessories": [],
+      "warnings": [],
+      "operation": {
+        "mode": "standard",
+        "durationSeconds": 1200,
+        "temperature": { "kind": "celsius", "value": 100 },
+        "speed": { "kind": "spoon" },
+        "reverse": true,
+        "sourceSettingText": "20 Min/100º/Inversa/Vel. Colher"
+      }
+    },
+    {
+      "id": "preaquecer-forno",
+      "kind": "manual",
+      "instruction": "Pré-aquece o forno a 180 °C.",
+      "ingredientUses": [],
+      "accessories": [],
+      "warnings": [],
+      "operation": null
+    },
+    {
+      "id": "montar-e-gratinar",
+      "kind": "manual",
+      "instruction": "Num tabuleiro de forno, alterna camadas de batata, frango e cebolada até acabarem a batata e o frango, terminando com cebolada. Leva ao forno cerca de 10 minutos, até dourar.",
+      "ingredientUses": [{ "ingredientId": "batata" }, { "ingredientId": "frango" }],
+      "accessories": ["tabuleiro de forno"],
+      "warnings": [],
+      "operation": null
+    },
+    {
+      "id": "servir",
+      "kind": "manual",
+      "instruction": "Polvilha com salsa picada q.b., dispõe por cima os ovos em quartos e azeitonas pretas q.b. e serve.",
+      "ingredientUses": [{ "ingredientId": "salsa" }, { "ingredientId": "ovos" }, { "ingredientId": "azeitonas" }],
+      "accessories": [],
+      "warnings": [],
+      "operation": null
+    }
+  ]
+}
