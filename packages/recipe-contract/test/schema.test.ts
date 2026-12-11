@@ -44,7 +44,19 @@ describe("JSON schema", () => {
   });
 
   const base = () => clone(typedRecipe) as unknown as Record<string, any>;
+  it("accepts adapted provenance with explicit testing status", () => {
+    const r = base();
+    r.origin = "adapted";
+    r.tested = false;
+    expect(schemaIssues(r)).toEqual([]);
+    r.tested = true;
+    expect(schemaIssues(r)).toEqual([]);
+  });
+
   const cases: [string, (r: Record<string, any>) => void][] = [
+    ["adapted without testing status", (r) => { r.origin = "adapted"; delete r.tested; }],
+    ["invalid origin", (r) => (r.origin = "unknown")],
+    ["invalid testing status", (r) => (r.tested = "yes")],
     ["extra top-level property (closed object)", (r) => (r.html = "<b>x</b>")],
     ["wrong schemaVersion", (r) => (r.schemaVersion = 2)],
     ["non-slug id", (r) => (r.id = "Bad Id")],
