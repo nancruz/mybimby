@@ -21,7 +21,7 @@
     "accessories",
     "steps"
   ],
-  "allOf": [{ "if": { "required": ["origin"], "properties": { "origin": { "const": "adapted" } } }, "then": { "required": ["tested"] } }],
+  "allOf": [{ "if": { "required": ["origin"], "properties": { "origin": { "const": "adapted" } } }, "then": { "required": ["tested"], "properties": { "tested": { "type": "boolean" } } } }],
   "properties": {
     "origin": { "enum": ["original", "equivalent", "adapted"] },
     "tested": { "type": "boolean" },
