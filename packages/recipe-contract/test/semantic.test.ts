@@ -12,7 +12,11 @@ const warnings = (r: Recipe) => validateRecipeSemantics(r, today).filter((i) => 
 
 describe("semantic validator", () => {
   it("example recipes have no errors", () => {
-    for (const r of exampleRecipes()) expect(errors(r), r.id).toEqual([]);
+    // Real clock: recipes in recipes/ carry real retrieval dates, which a fixed date would call "future".
+    const now = new Date();
+    for (const r of exampleRecipes()) {
+      expect(validateRecipeSemantics(r, now).filter((i) => i.level === "error"), r.id).toEqual([]);
+    }
   });
 
   it("edge cases are valid but produce review warnings", () => {
