@@ -37,6 +37,9 @@ export function RecipeDetail({ id }: { id: string }) {
         <header className="stack-sm">
           <p className="eyebrow">{recipe.category}</p>
           <h1>{recipe.title}</h1>
+          {recipe.origin === "adapted" && (
+            <p className="warning" role="note">Receita adaptada · {recipe.tested === true ? "Testada" : "Não testada"}</p>
+          )}
           <div className="meta-row">
             <ul className="plain meta">
               {recipe.totalTimeSeconds !== null && (

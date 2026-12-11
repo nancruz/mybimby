@@ -20,7 +20,7 @@ function timerSeconds(step: Step): number | null {
   return op.durationSeconds;
 }
 
-function MachineSettings({ step }: { step: Step }) {
+function MachineSettings({ step, adapted }: { step: Step; adapted: boolean }) {
   const op = step.operation;
   if (!op) return null;
   return (
@@ -63,7 +63,7 @@ function MachineSettings({ step }: { step: Step }) {
           </div>
         )}
       </dl>
-      <p className="muted small">Indicação original: {op.sourceSettingText}</p>
+      <p className="muted small">{adapted ? "Programação proposta" : "Indicação original"}: {op.sourceSettingText}</p>
     </section>
   );
 }
@@ -143,7 +143,7 @@ function StepView({ session, index }: { session: CookingSession; index: number }
           ))}
         </div>
       )}
-      <MachineSettings step={step} />
+      <MachineSettings step={step} adapted={r.origin === "adapted"} />
       {step.accessories.length > 0 && (
         <p className="muted">
           <strong>Acessórios:</strong> {step.accessories.join(", ")}
@@ -245,6 +245,9 @@ export function Cook({ sessionId }: { sessionId: string }) {
         <RecipeHero id={r.id} category={r.category} image={r.image} />
         <header className="stack-sm">
           <h1>{r.title}</h1>
+          {r.origin === "adapted" && (
+            <p className="warning" role="note">Receita adaptada · {r.tested === true ? "Testada" : "Não testada"}</p>
+          )}
           <div className="meta-row">
             <ul className="plain meta">
               {r.totalTimeSeconds !== null && (

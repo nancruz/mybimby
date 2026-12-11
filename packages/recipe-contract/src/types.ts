@@ -114,6 +114,9 @@ export interface Recipe {
   prepTimeSeconds: number | null;
   totalTimeSeconds: number | null;
   source: RecipeSource;
+  /** Optional for legacy recipes; adapted recipes require an explicit testing status. */
+  origin?: "original" | "equivalent" | "adapted";
+  tested?: boolean;
   image?: RecipeImage;
   ingredients: Ingredient[];
   accessories: string[];
