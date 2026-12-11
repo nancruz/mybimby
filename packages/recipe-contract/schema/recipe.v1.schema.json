@@ -21,7 +21,10 @@
     "accessories",
     "steps"
   ],
+  "allOf": [{ "if": { "required": ["origin"], "properties": { "origin": { "const": "adapted" } } }, "then": { "required": ["tested"] } }],
   "properties": {
+    "origin": { "enum": ["original", "equivalent", "adapted"] },
+    "tested": { "type": "boolean" },
     "schemaVersion": { "const": 1 },
     "id": { "$ref": "#/$defs/slug" },
     "revision": { "type": "integer", "minimum": 1 },
