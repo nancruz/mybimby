@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { cpSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { cpSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -8,10 +8,16 @@ import { E2E_CATALOG_DIR } from "../playwright.config.ts";
 
 const root = fileURLToPath(new URL("../../../", import.meta.url));
 
+/** Number of recipes in the repository, so the tests keep passing as recipes are added. */
+export const RECIPE_COUNT = readdirSync(join(root, "recipes")).filter((f) => f.endsWith(".json")).length;
+
+/** Library counter text, e.g. "3 de 3 receitas". */
+export const shownOf = (shown = RECIPE_COUNT) => `${shown} de ${RECIPE_COUNT} receitas`;
+
 /** First visit: the app downloads the catalog published with the site by itself. */
 export async function openAndSync(page: Page) {
   await page.goto("#/");
-  await expect(page.getByText("2 de 2 receitas")).toBeVisible();
+  await expect(page.getByText(shownOf())).toBeVisible();
 }
 
 /** Simulates a new deploy of the site with a modified recipe. */

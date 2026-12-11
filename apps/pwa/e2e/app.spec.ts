@@ -1,11 +1,11 @@
 import { expect, test } from "@playwright/test";
-import { openAndSync, publishModifiedCatalog, restoreCatalog } from "./helpers.ts";
+import { openAndSync, publishModifiedCatalog, restoreCatalog, shownOf } from "./helpers.ts";
 
 test.afterEach(() => restoreCatalog());
 
 test("first visit downloads the catalog published with the site, no pairing", async ({ page }) => {
   await page.goto("#/");
-  await expect(page.getByText("2 de 2 receitas")).toBeVisible();
+  await expect(page.getByText(shownOf())).toBeVisible();
   await expect(page.getByText(/código de acesso/)).toHaveCount(0);
   await page.goto("#/definicoes");
   await expect(page.getByText(/As receitas são públicas/)).toBeVisible();
@@ -24,7 +24,7 @@ test("a new deploy's recipes are picked up the next time the app opens", async (
 test("sync, search and recipe details", async ({ page }) => {
   await openAndSync(page);
   await page.getByLabel("Pesquisar").fill("pao");
-  await expect(page.getByText("1 de 2 receitas")).toBeVisible();
+  await expect(page.getByText(shownOf(1))).toBeVisible();
   await page.getByRole("link", { name: "Pão simples (receita de exemplo)" }).click();
   await expect(page.getByRole("heading", { name: "Ingredientes" })).toBeVisible();
   await expect(page.getByText("15–20 g")).toBeVisible();
@@ -82,7 +82,7 @@ test("works offline after the first sync (app shell + IndexedDB)", async ({ page
   await context.setOffline(true);
   await page.goto("#/");
   await page.reload();
-  await expect(page.getByText("2 de 2 receitas")).toBeVisible();
+  await expect(page.getByText(shownOf())).toBeVisible();
   await page.getByRole("link", { name: "Creme de cenoura (receita de exemplo)" }).click();
   await page.getByRole("button", { name: "Começar a cozinhar" }).click();
   await page.getByRole("button", { name: "Começar passos" }).click();
@@ -90,7 +90,7 @@ test("works offline after the first sync (app shell + IndexedDB)", async ({ page
   await page.goto("#/");
   await page.getByRole("button", { name: "Atualizar receitas" }).click();
   await expect(page.getByRole("alert")).toContainText("Sem ligação");
-  await expect(page.getByText("2 de 2 receitas")).toBeVisible();
+  await expect(page.getByText(shownOf())).toBeVisible();
   await context.setOffline(false);
 });
 
@@ -127,7 +127,7 @@ test("a corrupted release does not replace the library", async ({ page }) => {
   await page.goto("#/");
   await page.getByRole("button", { name: "Atualizar receitas" }).click();
   await expect(page.getByRole("alert")).toContainText("corrompido");
-  await expect(page.getByText("2 de 2 receitas")).toBeVisible();
+  await expect(page.getByText(shownOf())).toBeVisible();
 });
 
 test("clearing the library requires confirmation", async ({ page }) => {
