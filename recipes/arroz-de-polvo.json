@@ -1,0 +1,161 @@
+{
+  "schemaVersion": 1,
+  "id": "arroz-de-polvo",
+  "revision": 1,
+  "title": "Arroz de polvo",
+  "locale": "pt-PT",
+  "category": "Pratos principais",
+  "tags": ["peixe", "polvo", "arroz"],
+  "compatibleModels": ["TM5"],
+  "servings": 6,
+  "prepTimeSeconds": null,
+  "totalTimeSeconds": 4680,
+  "source": {
+    "url": "https://www.mundodereceitasbimby.com.pt/pratos-principais-peixe-receitas/arroz-de-polvo/3mg2kqd2-6f492-480172-cfcd2-amfsdqbu",
+    "author": "Equipa Bimby",
+    "title": "Arroz de Polvo",
+    "retrievedAt": "2026-12-11"
+  },
+  "image": {
+    "url": "https://d1swnf22g3u0in.cloudfront.net/recipeimage/3mg2kqd2-6f492-480172-cfcd2-amfsdqbu/18615859-cc8c-4fb6-8a4c-68b49a345b96/large/arroz-de-polvo.jpg",
+    "alt": "Arroz de polvo com coentros"
+  },
+  "ingredients": [
+    { "id": "polvo", "name": "polvo médio", "amount": { "kind": "exact", "value": 1, "unit": "unidade" }, "note": "até 1200 g, cortado em pedaços; se for fresco, congela-o antes para ficar mais tenro" },
+    { "id": "cebola", "name": "cebola", "amount": { "kind": "exact", "value": 240, "unit": "g" } },
+    { "id": "azeite", "name": "azeite", "amount": { "kind": "exact", "value": 70, "unit": "g" } },
+    { "id": "alho", "name": "alho", "amount": { "kind": "exact", "value": 2, "unit": "dentes" } },
+    { "id": "tomate", "name": "tomate", "amount": { "kind": "exact", "value": 300, "unit": "g" }, "note": "picado" },
+    { "id": "sal", "name": "sal", "amount": { "kind": "text", "text": "q.b." } },
+    { "id": "pimenta", "name": "pimenta", "amount": { "kind": "text", "text": "q.b." } },
+    { "id": "arroz", "name": "arroz agulha", "amount": { "kind": "exact", "value": 350, "unit": "g" } },
+    { "id": "agua", "name": "água", "amount": { "kind": "text", "text": "q.b." }, "note": "os 100 g para cozer o polvo podem ser substituídos por 100 g de vinho tinto" },
+    { "id": "coentros", "name": "coentros", "amount": { "kind": "text", "text": "q.b." }, "note": "picados" }
+  ],
+  "accessories": ["espátula"],
+  "steps": [
+    {
+      "id": "cozer-polvo",
+      "kind": "machine",
+      "instruction": "Coloca no copo o polvo em pedaços, 120 g de cebola e 100 g de água (ou 100 g de vinho tinto). Coze 30 min/Varoma/inversa/vel 1,5. Retira o polvo e guarda-o juntamente com o líquido da cozedura.",
+      "ingredientUses": [
+        { "ingredientId": "polvo", "amount": { "kind": "exact", "value": 1, "unit": "unidade" } },
+        { "ingredientId": "cebola", "amount": { "kind": "exact", "value": 120, "unit": "g" } },
+        { "ingredientId": "agua" }
+      ],
+      "accessories": [],
+      "warnings": [],
+      "operation": {
+        "mode": "standard",
+        "durationSeconds": 1800,
+        "temperature": { "kind": "varoma" },
+        "speed": { "kind": "numeric", "value": 1.5 },
+        "reverse": true,
+        "sourceSettingText": "30 min/Varoma/inversa/vel 1,5"
+      }
+    },
+    {
+      "id": "aquecer-azeite",
+      "kind": "machine",
+      "instruction": "Coloca no copo 70 g de azeite e aquece 3 min/Varoma/vel ½.",
+      "ingredientUses": [
+        { "ingredientId": "azeite", "amount": { "kind": "exact", "value": 70, "unit": "g" } }
+      ],
+      "accessories": [],
+      "warnings": [],
+      "operation": {
+        "mode": "standard",
+        "durationSeconds": 180,
+        "temperature": { "kind": "varoma" },
+        "speed": { "kind": "numeric", "value": 0.5 },
+        "reverse": false,
+        "sourceSettingText": "3 min/Varoma/vel ½"
+      }
+    },
+    {
+      "id": "picar-cebola-alho",
+      "kind": "machine",
+      "instruction": "Junta os restantes 120 g de cebola e 2 dentes de alho e pica 5 seg/vel 5.",
+      "ingredientUses": [
+        { "ingredientId": "cebola", "amount": { "kind": "exact", "value": 120, "unit": "g" } },
+        { "ingredientId": "alho", "amount": { "kind": "exact", "value": 2, "unit": "dentes" } }
+      ],
+      "accessories": [],
+      "warnings": [],
+      "operation": {
+        "mode": "standard",
+        "durationSeconds": 5,
+        "temperature": { "kind": "none" },
+        "speed": { "kind": "numeric", "value": 5 },
+        "reverse": false,
+        "sourceSettingText": "5 seg/vel 5"
+      }
+    },
+    {
+      "id": "refogar-tomate",
+      "kind": "machine",
+      "instruction": "Adiciona 300 g de tomate picado e refoga 5 min/Varoma/vel ½.",
+      "ingredientUses": [
+        { "ingredientId": "tomate", "amount": { "kind": "exact", "value": 300, "unit": "g" } }
+      ],
+      "accessories": [],
+      "warnings": [],
+      "operation": {
+        "mode": "standard",
+        "durationSeconds": 300,
+        "temperature": { "kind": "varoma" },
+        "speed": { "kind": "numeric", "value": 0.5 },
+        "reverse": false,
+        "sourceSettingText": "5 min/Varoma/vel ½"
+      }
+    },
+    {
+      "id": "juntar-polvo",
+      "kind": "machine",
+      "instruction": "Junta o polvo cozido, tempera com sal e pimenta q.b. e cozinha 7 min/100 °C/inversa/vel colher.",
+      "ingredientUses": [
+        { "ingredientId": "polvo" },
+        { "ingredientId": "sal" },
+        { "ingredientId": "pimenta" }
+      ],
+      "accessories": [],
+      "warnings": [],
+      "operation": {
+        "mode": "standard",
+        "durationSeconds": 420,
+        "temperature": { "kind": "celsius", "value": 100 },
+        "speed": { "kind": "spoon" },
+        "reverse": true,
+        "sourceSettingText": "7 min/100°C/inversa/vel colher"
+      }
+    },
+    {
+      "id": "cozer-arroz",
+      "kind": "machine",
+      "instruction": "Adiciona 350 g de arroz agulha. Pesa o líquido da cozedura do polvo que guardaste e completa com água até perfazer 800 g; junta ao copo. Coze 18 min/100 °C/inversa/vel colher. A meio do tempo, retira a tampa e solta com a espátula o arroz que estiver agarrado ao fundo.",
+      "ingredientUses": [
+        { "ingredientId": "arroz", "amount": { "kind": "exact", "value": 350, "unit": "g" } },
+        { "ingredientId": "agua" }
+      ],
+      "accessories": ["espátula"],
+      "warnings": ["A meio da cozedura retira a tampa para soltar o arroz do fundo com a espátula; o conteúdo do copo está quente."],
+      "operation": {
+        "mode": "standard",
+        "durationSeconds": 1080,
+        "temperature": { "kind": "celsius", "value": 100 },
+        "speed": { "kind": "spoon" },
+        "reverse": true,
+        "sourceSettingText": "18 min/100°C/inversa/vel colher"
+      }
+    },
+    {
+      "id": "servir",
+      "kind": "manual",
+      "instruction": "Polvilha com coentros picados q.b. e serve de imediato.",
+      "ingredientUses": [{ "ingredientId": "coentros" }],
+      "accessories": [],
+      "warnings": [],
+      "operation": null
+    }
+  ]
+}
