@@ -1,0 +1,124 @@
+{
+  "schemaVersion": 1,
+  "id": "bolachas-de-manteiga",
+  "revision": 1,
+  "origin": "original",
+  "title": "Bolachas de manteiga",
+  "locale": "pt-PT",
+  "category": "Sobremesas",
+  "tags": ["bolachas", "Natal", "forno"],
+  "compatibleModels": [],
+  "servings": 24,
+  "prepTimeSeconds": 3000,
+  "totalTimeSeconds": 6000,
+  "source": {
+    "url": "https://www.teleculinaria.pt/receitas/bolachas-de-manteiga",
+    "author": null,
+    "title": "Bolachas de manteiga",
+    "retrievedAt": "2026-12-12"
+  },
+  "image": {
+    "url": "https://teleculinaria.pt/wp-content/uploads/2023/11/tdohjan4gqvs.jpg",
+    "alt": "Bolachas de manteiga douradas polvilhadas com açúcar e canela"
+  },
+  "ingredients": [
+    { "id": "farinha", "name": "farinha", "amount": { "kind": "exact", "value": 500, "unit": "g" } },
+    { "id": "manteiga", "name": "manteiga", "amount": { "kind": "exact", "value": 250, "unit": "g" } },
+    { "id": "acucar", "name": "açúcar", "amount": { "kind": "exact", "value": 250, "unit": "g" } },
+    { "id": "ovos", "name": "ovos", "amount": { "kind": "exact", "value": 2, "unit": "unidades" } },
+    { "id": "gema", "name": "gema de ovo", "amount": { "kind": "exact", "value": 1, "unit": "unidade" }, "note": "batida, para pincelar" },
+    { "id": "canela", "name": "canela em pó", "amount": { "kind": "text", "text": "q.b." }, "note": "para polvilhar" },
+    { "id": "acucar-polvilhar", "name": "açúcar", "amount": { "kind": "text", "text": "q.b." }, "note": "para polvilhar" },
+    { "id": "farinha-polvilhar", "name": "farinha", "amount": { "kind": "text", "text": "q.b." }, "note": "para polvilhar a bancada e o tabuleiro" }
+  ],
+  "accessories": ["espátula", "rolo da massa", "tabuleiro de forno", "pincel"],
+  "steps": [
+    {
+      "id": "bater-manteiga",
+      "kind": "machine",
+      "instruction": "Coloca no copo 250 g de manteiga, 250 g de açúcar e 2 ovos e mistura 20 seg/vel 6.",
+      "ingredientUses": [
+        { "ingredientId": "manteiga", "amount": { "kind": "exact", "value": 250, "unit": "g" } },
+        { "ingredientId": "acucar", "amount": { "kind": "exact", "value": 250, "unit": "g" } },
+        { "ingredientId": "ovos", "amount": { "kind": "exact", "value": 2, "unit": "unidades" } }
+      ],
+      "accessories": [],
+      "warnings": [],
+      "operation": {
+        "mode": "standard",
+        "durationSeconds": 20,
+        "temperature": { "kind": "none" },
+        "speed": { "kind": "numeric", "value": 6 },
+        "reverse": false,
+        "sourceSettingText": "20 segundos na velocidade 6"
+      }
+    },
+    {
+      "id": "juntar-farinha",
+      "kind": "machine",
+      "instruction": "Junta 500 g de farinha e mistura mais 30 seg/vel 6. A meio, para e passa a espátula pelas paredes do copo para soltar a massa.",
+      "ingredientUses": [
+        { "ingredientId": "farinha", "amount": { "kind": "exact", "value": 500, "unit": "g" } }
+      ],
+      "accessories": ["espátula"],
+      "warnings": [],
+      "operation": {
+        "mode": "standard",
+        "durationSeconds": 30,
+        "temperature": { "kind": "none" },
+        "speed": { "kind": "numeric", "value": 6 },
+        "reverse": false,
+        "sourceSettingText": "mais 30 segundos na velocidade 6"
+      }
+    },
+    {
+      "id": "preaquecer-forno",
+      "kind": "manual",
+      "instruction": "Pré-aquece o forno a 180 °C.",
+      "ingredientUses": [],
+      "accessories": [],
+      "warnings": [],
+      "operation": null
+    },
+    {
+      "id": "estender-e-cortar",
+      "kind": "manual",
+      "instruction": "Tira a massa do copo e estende-a com o rolo numa bancada polvilhada com farinha. Corta-a em pequenos retângulos (ou com cortadores de Natal) e dispõe as bolachas num tabuleiro polvilhado com farinha.",
+      "ingredientUses": [{ "ingredientId": "farinha-polvilhar" }],
+      "accessories": ["rolo da massa", "tabuleiro de forno"],
+      "warnings": [],
+      "operation": null
+    },
+    {
+      "id": "pincelar-e-polvilhar",
+      "kind": "manual",
+      "instruction": "Pincela as bolachas com 1 gema batida e polvilha com açúcar q.b. e canela em pó q.b.",
+      "ingredientUses": [
+        { "ingredientId": "gema", "amount": { "kind": "exact", "value": 1, "unit": "unidade" } },
+        { "ingredientId": "acucar-polvilhar" },
+        { "ingredientId": "canela" }
+      ],
+      "accessories": ["pincel"],
+      "warnings": [],
+      "operation": null
+    },
+    {
+      "id": "cozer",
+      "kind": "manual",
+      "instruction": "Coze no forno a 180 °C durante cerca de 20 minutos, até as bolachas ficarem douradas.",
+      "ingredientUses": [],
+      "accessories": ["tabuleiro de forno"],
+      "warnings": [],
+      "operation": null
+    },
+    {
+      "id": "arrefecer",
+      "kind": "wait",
+      "instruction": "Tira do forno, solta as bolachas com uma espátula e deixa-as arrefecer antes de servir.",
+      "ingredientUses": [],
+      "accessories": ["espátula"],
+      "warnings": [],
+      "operation": null
+    }
+  ]
+}
