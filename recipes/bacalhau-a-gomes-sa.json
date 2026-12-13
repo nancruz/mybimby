@@ -1,0 +1,151 @@
+{
+  "schemaVersion": 1,
+  "id": "bacalhau-a-gomes-sa",
+  "revision": 1,
+  "origin": "original",
+  "title": "Bacalhau à Gomes Sá",
+  "locale": "pt-PT",
+  "category": "Pratos principais",
+  "tags": ["peixe", "bacalhau", "forno"],
+  "compatibleModels": ["TM5", "TM6", "TM7"],
+  "servings": 6,
+  "prepTimeSeconds": 1200,
+  "totalTimeSeconds": 5400,
+  "source": {
+    "url": "https://cookidoo.pt/recipes/recipe/pt-PT/r4284",
+    "author": null,
+    "title": "Bacalhau à Gomes Sá",
+    "retrievedAt": "2026-12-13"
+  },
+  "image": {
+    "url": "https://assets.tmecosys.com/image/upload/t_web_rdp_recipe_584x480/img/recipe/ras/Assets/5D76E8C0-B2BF-441E-9B3C-D9D859CC41E0/Derivates/CCACFAED-4EEA-4635-8844-AC75CCB719DB.jpg",
+    "alt": "Bacalhau à Gomes Sá com batata, cebolada, ovo cozido, salsa e azeitonas"
+  },
+  "ingredients": [
+    { "id": "agua", "name": "água", "amount": { "kind": "exact", "value": 800, "unit": "g" } },
+    { "id": "sal", "name": "sal", "amount": { "kind": "exact", "value": 1, "unit": "pitada" } },
+    { "id": "batata", "name": "batata de casca vermelha (para fritar)", "amount": { "kind": "exact", "value": 700, "unit": "g" }, "note": "cortada em rodelas" },
+    { "id": "bacalhau", "name": "bacalhau demolhado", "amount": { "kind": "exact", "value": 400, "unit": "g" } },
+    { "id": "ovos", "name": "ovos", "amount": { "kind": "exact", "value": 4, "unit": "unidades" } },
+    { "id": "azeite", "name": "azeite", "amount": { "kind": "exact", "value": 180, "unit": "g" } },
+    { "id": "cebola", "name": "cebola", "amount": { "kind": "exact", "value": 600, "unit": "g" }, "note": "cortada em pedaços" },
+    { "id": "alho", "name": "alho", "amount": { "kind": "exact", "value": 2, "unit": "dentes" } },
+    { "id": "pimenta", "name": "pimenta", "amount": { "kind": "exact", "value": 1, "unit": "pitada" } },
+    { "id": "louro", "name": "louro", "amount": { "kind": "exact", "value": 1, "unit": "folha" } },
+    { "id": "salsa", "name": "salsa picada", "amount": { "kind": "text", "text": "q.b." }, "note": "para polvilhar" },
+    { "id": "azeitonas", "name": "azeitonas pretas", "amount": { "kind": "text", "text": "q.b." }, "note": "para guarnecer" }
+  ],
+  "accessories": ["cesto", "Varoma", "espátula", "pirex"],
+  "steps": [
+    {
+      "id": "cozer-batata-bacalhau-ovos",
+      "kind": "machine",
+      "instruction": "Põe no copo 800 g de água e 1 pitada de sal. Encaixa o cesto com 700 g de batata em rodelas. Coloca o Varoma com 400 g de bacalhau demolhado e 4 ovos, tapa e coze 30 min/Varoma/vel 2.",
+      "ingredientUses": [
+        { "ingredientId": "agua", "amount": { "kind": "exact", "value": 800, "unit": "g" } },
+        { "ingredientId": "sal", "amount": { "kind": "exact", "value": 1, "unit": "pitada" } },
+        { "ingredientId": "batata", "amount": { "kind": "exact", "value": 700, "unit": "g" } },
+        { "ingredientId": "bacalhau", "amount": { "kind": "exact", "value": 400, "unit": "g" } },
+        { "ingredientId": "ovos", "amount": { "kind": "exact", "value": 4, "unit": "unidades" } }
+      ],
+      "accessories": ["cesto", "Varoma"],
+      "warnings": [],
+      "operation": {
+        "mode": "standard",
+        "durationSeconds": 1800,
+        "temperature": { "kind": "varoma" },
+        "speed": { "kind": "numeric", "value": 2 },
+        "reverse": false,
+        "sourceSettingText": "30 min/Varoma/vel 2"
+      }
+    },
+    {
+      "id": "escorrer",
+      "kind": "manual",
+      "instruction": "Retira o Varoma e, com a ajuda da espátula, retira o cesto. Descasca os ovos e reserva. Deita fora a água do copo.",
+      "ingredientUses": [],
+      "accessories": ["espátula"],
+      "warnings": [],
+      "operation": null
+    },
+    {
+      "id": "preaquecer-forno",
+      "kind": "manual",
+      "instruction": "Pré-aquece o forno a 200 °C.",
+      "ingredientUses": [],
+      "accessories": [],
+      "warnings": [],
+      "operation": null
+    },
+    {
+      "id": "aquecer-azeite",
+      "kind": "machine",
+      "instruction": "Põe no copo 180 g de azeite e aquece 3 min/100 °C/vel 1.",
+      "ingredientUses": [{ "ingredientId": "azeite", "amount": { "kind": "exact", "value": 180, "unit": "g" } }],
+      "accessories": [],
+      "warnings": [],
+      "operation": {
+        "mode": "standard",
+        "durationSeconds": 180,
+        "temperature": { "kind": "celsius", "value": 100 },
+        "speed": { "kind": "numeric", "value": 1 },
+        "reverse": false,
+        "sourceSettingText": "3 min/100°C/vel 1"
+      }
+    },
+    {
+      "id": "picar-cebolada",
+      "kind": "machine",
+      "instruction": "Junta 600 g de cebola, 2 dentes de alho e 1 pitada de pimenta e pica 8 seg/vel 4.",
+      "ingredientUses": [
+        { "ingredientId": "cebola", "amount": { "kind": "exact", "value": 600, "unit": "g" } },
+        { "ingredientId": "alho", "amount": { "kind": "exact", "value": 2, "unit": "dentes" } },
+        { "ingredientId": "pimenta", "amount": { "kind": "exact", "value": 1, "unit": "pitada" } }
+      ],
+      "accessories": [],
+      "warnings": [],
+      "operation": {
+        "mode": "standard",
+        "durationSeconds": 8,
+        "temperature": { "kind": "none" },
+        "speed": { "kind": "numeric", "value": 4 },
+        "reverse": false,
+        "sourceSettingText": "8 seg/vel 4"
+      }
+    },
+    {
+      "id": "refogar-cebolada",
+      "kind": "machine",
+      "instruction": "Junta 1 folha de louro e refoga 20 min/100 °C/inversa/vel colher.",
+      "ingredientUses": [{ "ingredientId": "louro", "amount": { "kind": "exact", "value": 1, "unit": "folha" } }],
+      "accessories": [],
+      "warnings": [],
+      "operation": {
+        "mode": "standard",
+        "durationSeconds": 1200,
+        "temperature": { "kind": "celsius", "value": 100 },
+        "speed": { "kind": "spoon" },
+        "reverse": true,
+        "sourceSettingText": "20 min/100°C/inversa/vel colher"
+      }
+    },
+    {
+      "id": "montar-e-gratinar",
+      "kind": "manual",
+      "instruction": "Num pirex, faz camadas de batata, bacalhau em lascas e cebolada. Repete as camadas e termina com cebolada. Leva ao forno a 200 °C cerca de 10 minutos, até alourar.",
+      "ingredientUses": [{ "ingredientId": "batata" }, { "ingredientId": "bacalhau" }],
+      "accessories": ["pirex"],
+      "warnings": [],
+      "operation": null
+    },
+    {
+      "id": "servir",
+      "kind": "manual",
+      "instruction": "Polvilha com salsa picada q.b., junta os ovos cortados em rodelas e azeitonas pretas q.b. e serve.",
+      "ingredientUses": [{ "ingredientId": "salsa" }, { "ingredientId": "ovos" }, { "ingredientId": "azeitonas" }],
+      "accessories": [],
+      "warnings": [],
+      "operation": null
+    }
+  ]
+}
