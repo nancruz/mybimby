@@ -23,7 +23,7 @@ test("a new deploy's recipes are picked up the next time the app opens", async (
 
 test("sync, search and recipe details", async ({ page }) => {
   await openAndSync(page);
-  await page.getByLabel("Pesquisar").fill("pao");
+  await page.getByLabel("Pesquisar").fill("pao simples");
   await expect(page.getByText(shownOf(1))).toBeVisible();
   await page.getByRole("link", { name: "Pão simples (receita de exemplo)" }).click();
   await expect(page.getByRole("heading", { name: "Ingredientes" })).toBeVisible();

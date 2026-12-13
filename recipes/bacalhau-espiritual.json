@@ -1,0 +1,189 @@
+{
+  "schemaVersion": 1,
+  "id": "bacalhau-espiritual",
+  "revision": 1,
+  "origin": "original",
+  "title": "Bacalhau espiritual",
+  "locale": "pt-PT",
+  "category": "Pratos principais",
+  "tags": ["peixe", "bacalhau", "forno"],
+  "compatibleModels": ["TM5", "TM6", "TM7"],
+  "servings": 6,
+  "prepTimeSeconds": 600,
+  "totalTimeSeconds": 3000,
+  "source": {
+    "url": "https://cookidoo.pt/recipes/recipe/pt-PT/r55824",
+    "author": null,
+    "title": "Bacalhau espiritual",
+    "retrievedAt": "2026-12-13"
+  },
+  "image": {
+    "url": "https://assets.tmecosys.com/image/upload/t_web_rdp_recipe_584x480/img/recipe/ras/Assets/11ce33552c739efa8d3963d60d0de440/Derivates/8bd429bf2c9a27a9e9e551b244a700e4d1216051.jpg",
+    "alt": "Bacalhau espiritual gratinado no pirex"
+  },
+  "ingredients": [
+    { "id": "pao-ralado", "name": "pão duro", "amount": { "kind": "exact", "value": 50, "unit": "g" }, "note": "em pedaços, para o pão ralado" },
+    { "id": "pao", "name": "pão duro", "amount": { "kind": "exact", "value": 100, "unit": "g" }, "note": "em pedaços" },
+    { "id": "leite", "name": "leite", "amount": { "kind": "exact", "value": 100, "unit": "g" } },
+    { "id": "azeite", "name": "azeite", "amount": { "kind": "exact", "value": 50, "unit": "g" } },
+    { "id": "cebola", "name": "cebola", "amount": { "kind": "exact", "value": 200, "unit": "g" } },
+    { "id": "alho", "name": "alho", "amount": { "kind": "exact", "value": 2, "unit": "dentes" } },
+    { "id": "cenoura", "name": "cenoura", "amount": { "kind": "exact", "value": 300, "unit": "g" }, "note": "em pedaços" },
+    { "id": "bacalhau", "name": "bacalhau demolhado", "amount": { "kind": "exact", "value": 400, "unit": "g" }, "note": "limpo, desfiado e bem espremido" },
+    { "id": "sal", "name": "sal", "amount": { "kind": "exact", "value": 1, "unit": "pitada" } },
+    { "id": "pimenta", "name": "pimenta moída", "amount": { "kind": "exact", "value": 1, "unit": "pitada" } },
+    { "id": "leite-bechamel", "name": "leite", "amount": { "kind": "exact", "value": 300, "unit": "g" }, "note": "para o molho béchamel" },
+    { "id": "farinha", "name": "farinha de trigo", "amount": { "kind": "exact", "value": 60, "unit": "g" } },
+    { "id": "manteiga", "name": "manteiga", "amount": { "kind": "exact", "value": 30, "unit": "g" } },
+    { "id": "sal-bechamel", "name": "sal", "amount": { "kind": "exact", "value": 0.5, "unit": "colher de chá" }, "note": "para o molho béchamel" },
+    { "id": "pimenta-bechamel", "name": "pimenta moída", "amount": { "kind": "exact", "value": 1, "unit": "pitada" }, "note": "para o molho béchamel" },
+    { "id": "noz-moscada", "name": "noz-moscada", "amount": { "kind": "exact", "value": 1, "unit": "pitada" } },
+    { "id": "natas", "name": "natas", "amount": { "kind": "exact", "value": 200, "unit": "g" } }
+  ],
+  "accessories": ["espátula", "pirex"],
+  "steps": [
+    {
+      "id": "pao-ralado",
+      "kind": "machine",
+      "instruction": "Põe no copo 50 g de pão duro em pedaços e rala 15 seg/vel 10. Retira e reserva.",
+      "ingredientUses": [{ "ingredientId": "pao-ralado", "amount": { "kind": "exact", "value": 50, "unit": "g" } }],
+      "accessories": [],
+      "warnings": [],
+      "operation": {
+        "mode": "standard",
+        "durationSeconds": 15,
+        "temperature": { "kind": "none" },
+        "speed": { "kind": "numeric", "value": 10 },
+        "reverse": false,
+        "sourceSettingText": "15 seg/vel 10"
+      }
+    },
+    {
+      "id": "demolhar-pao",
+      "kind": "manual",
+      "instruction": "Coloca um recipiente sobre a tampa da Bimby, pesa 100 g de pão duro em pedaços e 100 g de leite e reserva.",
+      "ingredientUses": [
+        { "ingredientId": "pao", "amount": { "kind": "exact", "value": 100, "unit": "g" } },
+        { "ingredientId": "leite", "amount": { "kind": "exact", "value": 100, "unit": "g" } }
+      ],
+      "accessories": [],
+      "warnings": [],
+      "operation": null
+    },
+    {
+      "id": "picar-legumes",
+      "kind": "machine",
+      "instruction": "Põe no copo 50 g de azeite, 200 g de cebola, 2 dentes de alho e 300 g de cenoura e pica 10 seg/vel 5.",
+      "ingredientUses": [
+        { "ingredientId": "azeite", "amount": { "kind": "exact", "value": 50, "unit": "g" } },
+        { "ingredientId": "cebola", "amount": { "kind": "exact", "value": 200, "unit": "g" } },
+        { "ingredientId": "alho", "amount": { "kind": "exact", "value": 2, "unit": "dentes" } },
+        { "ingredientId": "cenoura", "amount": { "kind": "exact", "value": 300, "unit": "g" } }
+      ],
+      "accessories": [],
+      "warnings": [],
+      "operation": {
+        "mode": "standard",
+        "durationSeconds": 10,
+        "temperature": { "kind": "none" },
+        "speed": { "kind": "numeric", "value": 5 },
+        "reverse": false,
+        "sourceSettingText": "10 seg/vel 5"
+      }
+    },
+    {
+      "id": "refogar-legumes",
+      "kind": "machine",
+      "instruction": "Refoga 5 min/120 °C/vel 1.",
+      "ingredientUses": [],
+      "accessories": [],
+      "warnings": [],
+      "operation": {
+        "mode": "standard",
+        "durationSeconds": 300,
+        "temperature": { "kind": "celsius", "value": 120 },
+        "speed": { "kind": "numeric", "value": 1 },
+        "reverse": false,
+        "sourceSettingText": "5 min/120°C/vel 1"
+      }
+    },
+    {
+      "id": "cozinhar-bacalhau",
+      "kind": "machine",
+      "instruction": "Junta 400 g de bacalhau, o pão bem espremido, 1 pitada de sal e 1 pitada de pimenta e cozinha 5 min/100 °C/vel 2. Retira para um pirex e reserva.",
+      "ingredientUses": [
+        { "ingredientId": "bacalhau", "amount": { "kind": "exact", "value": 400, "unit": "g" } },
+        { "ingredientId": "pao" },
+        { "ingredientId": "sal", "amount": { "kind": "exact", "value": 1, "unit": "pitada" } },
+        { "ingredientId": "pimenta", "amount": { "kind": "exact", "value": 1, "unit": "pitada" } }
+      ],
+      "accessories": ["pirex"],
+      "warnings": [],
+      "operation": {
+        "mode": "standard",
+        "durationSeconds": 300,
+        "temperature": { "kind": "celsius", "value": 100 },
+        "speed": { "kind": "numeric", "value": 2 },
+        "reverse": false,
+        "sourceSettingText": "5 min/100°C/vel 2"
+      }
+    },
+    {
+      "id": "preaquecer-forno",
+      "kind": "manual",
+      "instruction": "Pré-aquece o forno a 200 °C.",
+      "ingredientUses": [],
+      "accessories": [],
+      "warnings": [],
+      "operation": null
+    },
+    {
+      "id": "bechamel",
+      "kind": "machine",
+      "instruction": "Põe no copo 300 g de leite, 60 g de farinha, 30 g de manteiga, ½ colher de chá de sal, 1 pitada de pimenta e 1 pitada de noz-moscada e cozinha 6 min/90 °C/vel 4.",
+      "ingredientUses": [
+        { "ingredientId": "leite-bechamel", "amount": { "kind": "exact", "value": 300, "unit": "g" } },
+        { "ingredientId": "farinha", "amount": { "kind": "exact", "value": 60, "unit": "g" } },
+        { "ingredientId": "manteiga", "amount": { "kind": "exact", "value": 30, "unit": "g" } },
+        { "ingredientId": "sal-bechamel", "amount": { "kind": "exact", "value": 0.5, "unit": "colher de chá" } },
+        { "ingredientId": "pimenta-bechamel", "amount": { "kind": "exact", "value": 1, "unit": "pitada" } },
+        { "ingredientId": "noz-moscada", "amount": { "kind": "exact", "value": 1, "unit": "pitada" } }
+      ],
+      "accessories": [],
+      "warnings": [],
+      "operation": {
+        "mode": "standard",
+        "durationSeconds": 360,
+        "temperature": { "kind": "celsius", "value": 90 },
+        "speed": { "kind": "numeric", "value": 4 },
+        "reverse": false,
+        "sourceSettingText": "6 min/90°C/vel 4"
+      }
+    },
+    {
+      "id": "juntar-natas",
+      "kind": "machine",
+      "instruction": "Junta 200 g de natas e envolve 2 min/90 °C/vel 4.",
+      "ingredientUses": [{ "ingredientId": "natas", "amount": { "kind": "exact", "value": 200, "unit": "g" } }],
+      "accessories": [],
+      "warnings": [],
+      "operation": {
+        "mode": "standard",
+        "durationSeconds": 120,
+        "temperature": { "kind": "celsius", "value": 90 },
+        "speed": { "kind": "numeric", "value": 4 },
+        "reverse": false,
+        "sourceSettingText": "2 min/90°C/vel 4"
+      }
+    },
+    {
+      "id": "gratinar",
+      "kind": "manual",
+      "instruction": "Cobre o bacalhau com o molho, envolve bem com a ajuda da espátula e polvilha com o pão ralado. Leva ao forno a 200 °C cerca de 20 minutos, até dourar.",
+      "ingredientUses": [{ "ingredientId": "bacalhau" }, { "ingredientId": "pao-ralado" }],
+      "accessories": ["espátula", "pirex"],
+      "warnings": [],
+      "operation": null
+    }
+  ]
+}
